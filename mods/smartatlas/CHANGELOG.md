@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 - 2026-12-08
+
+- Docs: the README, the repository README and the mod description (shown in Waypoint's Browse panel) now say plainly
+  that Smart Atlas is an add-on for All The Commands 1.3.0+ and does not work without it, with the install order.
+  No code changes.
+
 ## 1.4.0 - 2026-12-08
 
 - Not enough Atlas points no longer refuses an import: the tree is cut to what the points allow (the character's
