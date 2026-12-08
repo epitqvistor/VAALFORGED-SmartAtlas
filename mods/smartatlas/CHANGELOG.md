@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 - 2026-12-08
+
+- Tab texts no longer overlap (seen in game on 1.1.0): the game wraps a label that is too long onto a second line
+  over its neighbour. Shorter subtitle, link caption and saved-trees hint; the status line and the saved-trees message
+  have room for two lines; wider payment and valid-part buttons.
+- Preview values fit one line: Problems shows the first problem and "(+n more)" (the others are listed under the
+  status), Node ids shows up to 4 ids per list.
+
 ## 1.1.0 - 2026-12-08
 
 - The tab is now a `.ui` layout (`client-assets/Metadata/UI/Mods/smartatlas/SmartAtlasTab.ui`, declared in

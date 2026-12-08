@@ -166,6 +166,8 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         }
         if (_statusDetail is not null)
             _statusDetail.Text = _armed ? $"This replaces the tree in Atlas {target + 1}. Click the button again to confirm."
+                : flow.State == FlowState.PreviewReady && flow.Preview is { Errors.Length: > 1 } bad
+                    ? SmartAtlasFlow.Shorten("Also: " + string.Join(" · ", bad.Errors.Skip(1)), 84)
                 : flow.State == FlowState.PreviewReady && flow.CanApply ? "Check the preview, then press the button below it."
                 : flow.State == FlowState.Idle && flow.Link is null ? "Paste a link, or Load one of your saved trees."
                 : "";

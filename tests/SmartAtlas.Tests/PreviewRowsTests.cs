@@ -34,7 +34,7 @@ public class PreviewRowsTests
         Assert.Equal("64", Row(rows, "To allocate"));
         Assert.Equal("40", Row(rows, "To remove"));
         Assert.Equal("40 respec point(s) (or 80,000 gold)", Row(rows, "Respec cost"));
-        Assert.Equal("2 node(s) do not exist in this version of the Atlas. · The tree needs 120 points; 115 are available.", Row(rows, "Problems"));
+        Assert.Equal("2 node(s) do not exist in this version of the Atlas. (+1 more)", Row(rows, "Problems"));
         Assert.Equal("unknown 65535, 9 · unreachable 123", Row(rows, "Node ids"));
         Assert.Equal("The link's mastery section is not used by the 3.29 Atlas.", Row(rows, "Note"));
     }
@@ -62,5 +62,17 @@ public class PreviewRowsTests
         var rows = PreviewRows.Build(null, ok, 1);
         Assert.Equal("none", Row(rows, "Problems"));
         Assert.Equal("—", Row(rows, "Node ids"));
+    }
+
+    [Fact]
+    public void Rows_LongValues_FitOneLine()
+    {
+        ushort[] many = [.. Enumerable.Range(1, 30).Select(i => (ushort)(1000 + i))];
+        var p = new PreviewResult(0, false, false, [new string('x', 120)], 10, 0, 0, 0, 0, many, many, 0, 0, true, true,
+            false, false, true, "t");
+        var rows = PreviewRows.Build(null, p, 0);
+        Assert.True(Row(rows, "Problems").Length <= PreviewRows.MaxValueLength, Row(rows, "Problems"));
+        Assert.True(Row(rows, "Node ids").Length <= PreviewRows.MaxValueLength, Row(rows, "Node ids"));
+        Assert.StartsWith("unknown 1001, 1002, 1003, 1004 (+26 more)", Row(rows, "Node ids"));
     }
 }

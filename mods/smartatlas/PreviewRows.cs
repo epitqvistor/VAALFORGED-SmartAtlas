@@ -6,7 +6,10 @@ namespace Vaalytics.Mods.SmartAtlas;
 public static class PreviewRows
 {
     public const string Missing = "—";
-    const int MaxIdsShown = 12;
+    const int MaxIdsShown = 4;
+
+    /// <summary>The longest value that fits one line of the tab's value column.</summary>
+    public const int MaxValueLength = 62;
 
     public static IReadOnlyList<(string Label, string Value)> Build(AtlasLink? link, PreviewResult? p, int preset,
         string? savedName = null)
@@ -26,12 +29,20 @@ public static class PreviewRows
                 : p.FreeReset ? "covered by your free reset"
                 : p.RespecPointsNeeded == 0 ? "none"
                 : $"{N(p.RespecPointsNeeded)} respec point(s) (or {N(p.GoldNeeded)} gold)"),
-            ("Problems", p is null ? Missing : p.Errors.Length == 0 ? "none" : string.Join(" · ", p.Errors)),
-            ("Node ids", p is null || p.Unknown.Length + p.Unreachable.Length == 0 ? Missing : Ids(p)),
+            ("Problems", p is null ? Missing : p.Errors.Length == 0 ? "none" : Problems(p.Errors)),
+            ("Node ids", p is null || p.Unknown.Length + p.Unreachable.Length == 0 ? Missing
+                : SmartAtlasFlow.Shorten(Ids(p), MaxValueLength)),
         };
         if (link is { ExtraSectionCount: > 0 })
             rows.Add(("Note", "The link's mastery section is not used by the 3.29 Atlas."));
         return rows;
+    }
+
+    /// <summary>The first problem on one line; the status line under the preview shows it in full.</summary>
+    static string Problems(string[] errors)
+    {
+        string more = errors.Length > 1 ? $" (+{errors.Length - 1} more)" : "";
+        return SmartAtlasFlow.Shorten(errors[0], MaxValueLength - more.Length) + more;
     }
 
     static string Ids(PreviewResult p)

@@ -1,6 +1,6 @@
 # Testing Smart Atlas
 
-## Automated (run 2026-12-08, version 1.1.0)
+## Automated (run 2026-12-08, version 1.1.1)
 
 `dotnet test SmartAtlas.slnx -c Release` (also run by CI): see the counts below. The suites cover:
 
@@ -34,7 +34,7 @@ Results, 2026-12-08:
 
 | Check | Result |
 |---|---|
-| `dotnet test SmartAtlas.slnx -c Release` | 119 passed, 0 failed |
+| `dotnet test SmartAtlas.slnx -c Release` | 120 passed, 0 failed |
 | `dotnet build mods/smartatlas/Server/smartatlas.csproj -c Release` | 0 warnings, 0 errors |
 | `dotnet build mods/smartatlas/Client/SmartAtlas.Client.csproj -c Release` | 0 warnings, 0 errors |
 | `validate_mod.py mods/smartatlas --build` (official `nativemods validate` included) | PASSED, 0 errors, 0 warnings |
@@ -50,7 +50,12 @@ The tab appeared in All The Commands, but only the link box and the Atlas button
 nothing in the game, and pasting into the box did not work. 1.1.0 replaces the tab with a `.ui` layout and a
 **Paste link** button.
 
-### 1.1.0: not run yet
+### 1.1.0 (2026-12-08, run by the user)
+
+The `.ui` layout loaded (title, both panels, buttons, preview rows, status), but long texts wrapped and overlapped:
+the subtitle over the title, the link caption, the saved-trees hint over its caption. Fixed in 1.1.1.
+
+### 1.1.1: not run yet
 
 Everything below is **unverified** until someone runs it in game.
 
