@@ -8,7 +8,7 @@ to do when a site changes its links. Decoding is offline and pure: nothing is fe
 | Site | Link | Code is the path segment after |
 |---|---|---|
 | poe.ninja | `https://poe.ninja/poe1/atlas-trees/<league>/tree/<code>[/full][#i=0]` | `tree` (the league is the segment after `atlas-trees`) |
-| pathofexile.com | `https://www.pathofexile.com/fullscreen-atlas-skill-tree/<code>` | `fullscreen-atlas-skill-tree` |
+| pathofexile.com | `https://www.pathofexile.com/fullscreen-atlas-skill-tree/[<version>/]<code>` or `…/atlas-skill-tree/[<version>/]<code>` | `fullscreen-atlas-skill-tree` or `atlas-skill-tree`; a game version segment such as `3.24.0` is skipped |
 | poeplanner.com | `https://poeplanner.com/atlas-tree/<code>` | `atlas-tree` |
 | bare code | `<code>` | the whole text |
 

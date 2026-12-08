@@ -28,6 +28,9 @@ public static partial class AtlasLinkDecoder
     [GeneratedRegex("^[A-Za-z0-9_-]+=*$")]
     private static partial Regex CodePattern();
 
+    [GeneratedRegex(@"^\d+(\.\d+)+$")]
+    private static partial Regex VersionPattern();
+
     public static bool TryDecode(string? text, out AtlasLink? link, out string? error)
     {
         link = null;
@@ -127,7 +130,11 @@ public static partial class AtlasLinkDecoder
         switch (host)
         {
             case "poe.ninja": source = AtlasLinkSource.PoeNinja; marker = "tree"; break;
-            case "pathofexile.com": source = AtlasLinkSource.Official; marker = "fullscreen-atlas-skill-tree"; break;
+            case "pathofexile.com":
+                source = AtlasLinkSource.Official;
+                marker = Array.Exists(parts, p => p.Equals("fullscreen-atlas-skill-tree", StringComparison.OrdinalIgnoreCase))
+                    ? "fullscreen-atlas-skill-tree" : "atlas-skill-tree";
+                break;
             case "poeplanner.com": source = AtlasLinkSource.PoePlanner; marker = "atlas-tree"; break;
             default: error = ErrorNotALink; return false;
         }
@@ -140,6 +147,8 @@ public static partial class AtlasLinkDecoder
             if (leagueAt + 1 < at) league = parts[leagueAt + 1];
         }
         if (at < 0) { error = ErrorNotALink; return false; }
+        // The official viewer can put the game version first (…/fullscreen-atlas-skill-tree/3.24.0/<code>).
+        if (source == AtlasLinkSource.Official && at + 2 < parts.Length && VersionPattern().IsMatch(parts[at + 1])) at++;
         if (at + 1 >= parts.Length || !CodePattern().IsMatch(parts[at + 1])) { error = ErrorDamaged; return false; }
         code = parts[at + 1];
         return true;

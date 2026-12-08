@@ -75,14 +75,14 @@ internal static class AtlasState
         AtlasGraphView g = Graph(player);
         ImportPlan plan = ImportPlanner.Plan(g, Request(player, r.Preset, r.Nodes, validPart, s));
         CostQuote quote = Quote(player, g, plan, r.Preset, s);
-        PreviewResult result = SmartAtlasJson.ToPreview(plan, quote, r.Nodes.Length, s.AllowValidPartApply,
-            ImportPlanner.Token(Current(player, r.Preset)));
+        PreviewResult result = SmartAtlasJson.ToPreview(plan, quote, ImportPlanner.ImportedCount(g, r.Nodes),
+            s.AllowValidPartApply, ImportPlanner.Token(Current(player, r.Preset), quote));
         if (r.ValidPartOnly && !s.AllowValidPartApply)
             result = result with { CanApply = false, Errors = [.. result.Errors, ErrorValidPartOff] };
         return result;
     }
 
-    public const string ErrorChanged = "Your Atlas tree changed since the preview; preview again.";
+    public const string ErrorChanged = "Your Atlas tree or its cost changed since the preview; preview again.";
     public const string ErrorValidPartOff = "Applying only the valid part is turned off on this server.";
 
     public static async Task<ApplyResult> Apply(Player player, ApplyRequest r, SmartAtlasSettings s, Action<string> log)
@@ -96,29 +96,22 @@ internal static class AtlasState
         if (r.ValidPartOnly && !s.AllowValidPartApply) return Fail(ErrorValidPartOff);
 
         List<ushort> live = player.Character.AtlasPassives[preset];
-        if (!string.Equals(ImportPlanner.Token(live), r.Token, StringComparison.Ordinal)) return Fail(ErrorChanged);
-
         AtlasGraphView g = Graph(player);
         ImportPlan plan = ImportPlanner.Plan(g, Request(player, preset, r.Nodes, r.ValidPartOnly, s));
+        CostQuote quote = Quote(player, g, plan, preset, s);
+        // The token holds the tree and the price the player confirmed: if either moved, nothing is charged or written.
+        if (!string.Equals(ImportPlanner.Token(live, quote), r.Token, StringComparison.Ordinal)) return Fail(ErrorChanged);
         if (!plan.CanApply) return Fail(string.Join(" ", plan.Errors));
         if (plan.IsNoOp) return new ApplyResult(preset, true, true, $"Atlas {shown} already matches this tree.", 0, 0);
 
-        CostQuote quote = Quote(player, g, plan, preset, s);
-        bool paying = !quote.Free && !quote.CoveredByFreeReset && quote.PaidRemovals > 0;
-        bool payGold = paying && r.Payment == PaymentKind.Gold;
-        bool payRespec = paying && r.Payment == PaymentKind.RespecPoints;
-        if (payRespec && !quote.CanPayRespec)
-            return Fail($"You need {quote.RespecPointsNeeded} Atlas respec point(s); you have {Game.AtlasRespecPoints(player)}.");
-        if (payGold && !quote.CanPayGold)
-            return Fail($"You need {quote.GoldNeeded} gold; you have {Game.PersonalStashOf(player).Gold}.");
+        PaymentDecision pay = ImportPlanner.Decide(plan, quote, r.Payment, Game.HasAtlasFreeReset(player),
+            Game.AtlasRespecPoints(player), Game.PersonalStashOf(player).Gold, GoldPerNode());
+        if (pay.Error is not null) return Fail(pay.Error);
+        bool payGold = pay.PayGold, payRespec = pay.PayRespec, spendFreeReset = pay.SpendFreeReset;
 
-        // The game itself spends the one-off free reset on any allocation (ChangeAtlasPassive) and on a reset.
-        bool spendFreeReset = Game.HasAtlasFreeReset(player)
-            && (plan.ToAllocate.Count > 0 || (quote.CoveredByFreeReset && quote.PaidRemovals > 0));
-
-        List<ushort> target = [.. plan.Target.Distinct().Order()];
         List<ushort>[] before = [.. player.Character.AtlasPassives.Select(p => p.ToList())];
-        IReadOnlyList<ushort>[] next = [.. before.Select((p, i) => i == preset ? target : (IReadOnlyList<ushort>)p)];
+        IReadOnlyList<ushort>[] next = ImportPlanner.NextPresets(before, preset, plan.Target);
+        List<ushort> target = [.. next[preset]];
         uint goldLeft = 0;
 
         string? error;

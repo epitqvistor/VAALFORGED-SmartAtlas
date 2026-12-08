@@ -11,10 +11,19 @@ namespace Vaalytics.Mods.SmartAtlas;
 /// </summary>
 public static class SmartAtlasJson
 {
-    public static PreviewResult ToPreview(ImportPlan p, CostQuote q, int importedCount, bool validPartAllowed, string token) =>
-        new(p.Preset, p.CanApply, p.IsNoOp, [.. p.Errors], importedCount, p.ToAllocate.Count, p.ToRemove.Count,
+    /// <summary>The preview of a plan and its price. A price nobody can pay is a problem like any other: the preview
+    /// says so and cannot be applied.</summary>
+    public static PreviewResult ToPreview(ImportPlan p, CostQuote q, int importedCount, bool validPartAllowed, string token)
+    {
+        string[] errors = [.. p.Errors];
+        if (q.Unaffordable)
+            errors = [.. errors, string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "Not enough Atlas respec points ({0} needed, {1} held) or gold ({2:N0} needed, {3:N0} held).",
+                q.RespecPointsNeeded, q.RespecHeld, q.GoldNeeded, q.GoldHeld)];
+        return new(p.Preset, errors.Length == 0, p.IsNoOp, errors, importedCount, p.ToAllocate.Count, p.ToRemove.Count,
             p.PointsAvailable, p.PointsRequired, [.. p.Unknown], [.. p.Unreachable], q.RespecPointsNeeded, q.GoldNeeded,
             q.CanPayRespec, q.CanPayGold, q.CoveredByFreeReset, q.Free, validPartAllowed, token);
+    }
 
     public static string Write(PreviewResult r) => Json(w =>
     {

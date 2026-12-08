@@ -24,9 +24,16 @@ public sealed record ImportPlan(int Preset, IReadOnlyList<ushort> Target, IReadO
     public bool IsNoOp => ToAllocate.Count == 0 && ToRemove.Count == 0;
 }
 
+/// <summary>How Apply pays for an import; <see cref="Error"/> is set when the player cannot.</summary>
+public sealed record PaymentDecision(bool PayRespec, bool PayGold, bool SpendFreeReset, string? Error);
+
 /// <summary>What the refunds of an import cost.</summary>
 public sealed record CostQuote(int PaidRemovals, int RespecPointsNeeded, long GoldNeeded, bool CoveredByFreeReset,
-    bool Free, bool CanPayRespec, bool CanPayGold);
+    bool Free, bool CanPayRespec, bool CanPayGold, int RespecHeld = 0, long GoldHeld = 0)
+{
+    /// <summary>Removals must be paid and neither respec points nor gold can pay them.</summary>
+    public bool Unaffordable => !Free && !CoveredByFreeReset && PaidRemovals > 0 && !CanPayRespec && !CanPayGold;
+}
 
 /// <summary>
 /// Plans an Atlas import with LocalExile's own rules (Modules/Core/World/Atlas/AtlasModule.cs, ChangeAtlasPassive and
@@ -80,9 +87,9 @@ public static class ImportPlanner
         int paid = p.ToRemove.Count(id => IsOnGraph(g, id) && reachedNow.Contains(id));
         bool covered = !freeMode && freeResetAvailable;
         if (freeMode || covered)
-            return new CostQuote(paid, 0, 0, covered, freeMode, true, true);
+            return new CostQuote(paid, 0, 0, covered, freeMode, true, true, respecPoints, gold);
         long goldNeeded = (long)paid * goldPerNode;
-        return new CostQuote(paid, paid, goldNeeded, false, false, respecPoints >= paid, gold >= goldNeeded);
+        return new CostQuote(paid, paid, goldNeeded, false, false, respecPoints >= paid, gold >= goldNeeded, respecPoints, gold);
     }
 
     /// <summary>A short fingerprint of a preset's allocation (order does not matter): FNV-1a 64 over the sorted ids.</summary>
@@ -95,6 +102,42 @@ public static class ImportPlanner
             hash = (hash ^ (byte)(id >> 8)) * 1099511628211UL;
         }
         return hash.ToString("x16", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The preview token: the preset's allocation and the price the player saw. Apply recomputes both and
+    /// refuses when either changed, so the player is never charged differently from what they confirmed.</summary>
+    public static string Token(IReadOnlyList<ushort> preset, CostQuote q) =>
+        Token(preset) + "-" + string.Join(".", q.PaidRemovals, q.RespecPointsNeeded, q.GoldNeeded,
+            q.CoveredByFreeReset ? 1 : 0, q.Free ? 1 : 0);
+
+    /// <summary>Distinct imported ids without the start node: what the preview calls "Imported nodes".</summary>
+    public static int ImportedCount(AtlasGraphView g, IEnumerable<ushort> nodes) =>
+        nodes.Where(id => id != g.Start).Distinct().Count();
+
+    /// <summary>The three presets after the import: <paramref name="preset"/> holds <paramref name="target"/> (distinct,
+    /// sorted, as the game keeps them); every other preset is copied unchanged.</summary>
+    public static IReadOnlyList<ushort>[] NextPresets(IReadOnlyList<IReadOnlyList<ushort>> before, int preset,
+        IReadOnlyList<ushort> target)
+    {
+        List<ushort> sorted = [.. target.Distinct().Order()];
+        return [.. before.Select((p, i) => i == preset ? sorted : (IReadOnlyList<ushort>)p.ToList())];
+    }
+
+    /// <summary>What Apply pays, as the game's own handlers do: nothing in free mode or with the free reset covering the
+    /// removals, else one respec point or the gold rate per paid removal by the player's choice. Like
+    /// ChangeAtlasPassive, any allocation spends an unused free reset.</summary>
+    public static PaymentDecision Decide(ImportPlan plan, CostQuote q, PaymentKind payment, bool hasFreeReset,
+        int respecHeld, long goldHeld, uint goldPerNode)
+    {
+        bool paying = !q.Free && !q.CoveredByFreeReset && q.PaidRemovals > 0;
+        bool payGold = paying && payment == PaymentKind.Gold;
+        bool payRespec = paying && payment == PaymentKind.RespecPoints;
+        bool spendReset = hasFreeReset && (plan.ToAllocate.Count > 0 || (q.CoveredByFreeReset && q.PaidRemovals > 0));
+        string? error = payRespec && respecHeld < q.RespecPointsNeeded
+                ? $"You need {q.RespecPointsNeeded} Atlas respec point(s); you have {respecHeld}."
+            : payGold && goldHeld < q.GoldNeeded ? $"You need {q.GoldNeeded} gold; you have {goldHeld}."
+            : null;
+        return new PaymentDecision(payRespec, payGold, spendReset, error);
     }
 
     static bool IsOnGraph(AtlasGraphView g, ushort id) =>

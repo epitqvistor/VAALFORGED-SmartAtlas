@@ -19,15 +19,18 @@
   preview values.
 - **Chat** (`SmartAtlasChatTests`): parsing and the chat preview text.
 
-Not covered by unit tests (needs the game server): the save transaction, read-back, respec point and gold spending,
-the lock flags and the client refresh (`Server/AtlasState.cs`). A fixture of the real 3.29 Atlas graph was not added:
+- **Apply decisions** (`ReviewFixTests`): which payment is taken, when the free reset is spent, the next presets
+  (Atlas 2 never touches 1 and 3), the price in the preview token, unpayable imports, official link variants.
+
+Not covered by unit tests (needs the game server): the save transaction itself, the read-back, the lock flags and the
+client refresh (`Server/AtlasState.cs`, which calls the tested decisions above). A fixture of the real 3.29 Atlas graph was not added:
 `client.db` stays read-only and untouched.
 
 Results, 2026-12-08:
 
 | Check | Result |
 |---|---|
-| `dotnet test SmartAtlas.slnx -c Release` | 94 passed, 0 failed |
+| `dotnet test SmartAtlas.slnx -c Release` | 105 passed, 0 failed |
 | `dotnet build mods/smartatlas/Server/smartatlas.csproj -c Release` | 0 warnings, 0 errors |
 | `dotnet build mods/smartatlas/Client/SmartAtlas.Client.csproj -c Release` | 0 warnings, 0 errors |
 | `validate_mod.py mods/smartatlas --build` (official `nativemods validate` included) | PASSED, 0 errors, 0 warnings |

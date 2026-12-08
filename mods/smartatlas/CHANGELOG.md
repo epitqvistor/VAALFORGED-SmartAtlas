@@ -8,6 +8,8 @@
 - Removed nodes cost respec points or gold exactly as refunding them by hand, or nothing when the account has its free reset, or with the `costMode` setting set to `free`.
 - The change is saved in one transaction and read back before the tab reports success.
 - Chat fallback: `/smartatlas preview|apply|help`.
+- The confirmed price is part of the preview token: an import whose tree or cost changed after the preview is refused without charging anything. An import nobody can pay for is shown as a problem.
+- pathofexile.com links with a game version segment, and `atlas-skill-tree` links, are accepted.
 
 ## 0.1.0 - unreleased
 

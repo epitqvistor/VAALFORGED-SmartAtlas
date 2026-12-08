@@ -40,6 +40,10 @@ Allocating is free. Nodes that were already stale (cut off or no longer on the A
 account has its one-off free reset, the import uses it and removals cost nothing. Like the game, any allocation spends
 that free reset. With the `costMode` setting at `free`, imports cost nothing.
 
+The preview's price is part of what you confirm. If your Atlas tree or the price changes before you apply (for example
+the free reset was spent elsewhere), the import is refused with nothing charged, and you preview again. An import you
+cannot pay for with either respec points or gold is shown as a problem and cannot be applied.
+
 ### "Successfully configured"
 
 Success is reported only when the save transaction committed and the Atlas presets read back from the account stash
@@ -59,7 +63,8 @@ For players without the tab (no All The Commands, or a client without LECE):
 ## Supported links
 
 - `https://poe.ninja/poe1/atlas-trees/<league>/tree/<code>` (also with `/full` or `#i=0`)
-- `https://www.pathofexile.com/fullscreen-atlas-skill-tree/<code>`
+- `https://www.pathofexile.com/fullscreen-atlas-skill-tree/<code>` or `…/atlas-skill-tree/<code>`, with or without a
+  game version segment (`…/3.24.0/<code>`)
 - `https://poeplanner.com/atlas-tree/<code>`
 - a bare tree code
 
