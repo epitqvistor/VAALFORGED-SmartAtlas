@@ -6,6 +6,22 @@ Mods for [LocalExile](https://github.com/LocalExile/LocalExile) by Vaalytics, wi
 
 Works with LocalExile 0.7.3-beta and LECE 1.5.0.
 
+> [!IMPORTANT]
+> **Smart Atlas is an add-on for [All The Commands](https://github.com/epitqvistor/AllTheCommands) and does not work
+> on its own.** It has no window of its own: it adds a **Smart Atlas** tab to the All The Commands window (F8).
+> Install **All The Commands 1.3.0 or later** first, then Smart Atlas.
+
+## Requirements
+
+| Needed | Version | Why |
+|---|---|---|
+| [LocalExile](https://github.com/LocalExile/LocalExile) | 0.7.3-beta | the game server the mod runs in |
+| [LECE](https://github.com/LocalExile/LocalExile-ClientExtender) | 1.5.0 or later, enabled in Waypoint | runs the in-game tab |
+| [All The Commands](https://github.com/epitqvistor/AllTheCommands) | **1.3.0 or later** | the window the Smart Atlas tab lives in |
+
+Without All The Commands the tab never appears; only the chat command `/smartatlas` (preview and apply a link) is
+left.
+
 ## Install with Waypoint
 
 This repository has the same layout as LocalExile-Mods: each mod lives in `mods/<id>/` and is listed in `mods.json`.
@@ -17,11 +33,19 @@ https://github.com/epitqvistor/VAALFORGED-SmartAtlas
 
 Waypoint then lists its mods and installs one from its release (`<id>-v<version>`), or from its source when it has none.
 
+Install in this order:
+
+1. Add `https://github.com/epitqvistor/AllTheCommands` in **Browse** and install **All The Commands** (1.3.0 or later).
+2. Add this repository and install **Smart Atlas**.
+3. Make sure LECE is enabled (**Settings → Enable LECE client extender**), close the game completely and start it
+   again from Waypoint.
+4. Press **F8** (or the **Commands** button) and open the **Smart Atlas** tab.
+
 ## Mods
 
 | Mod | Description |
 |---|---|
-| [Smart Atlas](mods/smartatlas) (`smartatlas`) | Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own trees, previewing every change first, from a Smart Atlas tab in All The Commands. |
+| [Smart Atlas](mods/smartatlas) (`smartatlas`) | **Add-on for All The Commands (1.3.0+), required.** A Smart Atlas tab that imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own trees, previewing every change first. |
 
 ## Contributing
 

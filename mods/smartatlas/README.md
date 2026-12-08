@@ -1,10 +1,23 @@
 # Smart Atlas
 
-Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own
-trees, previewing every change first, from a Smart Atlas tab in [All The Commands](https://github.com/epitqvistor/AllTheCommands).
+> [!IMPORTANT]
+> **Smart Atlas is an add-on for [All The Commands](https://github.com/epitqvistor/AllTheCommands) and does not work
+> on its own.** It has no window of its own: it adds a **Smart Atlas** tab to the All The Commands window (F8).
+> Install **All The Commands 1.3.0 or later** first, then Smart Atlas.
 
-Works with LocalExile 0.7.3-beta and LECE 1.5.0 (game 3.29.3c/d). The tab needs All The Commands **1.3.0 or later**
-(the version that accepts tabs from other mods). Without it, the chat commands below still work.
+Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own
+trees, previewing every change first, from a Smart Atlas tab in All The Commands.
+
+## Requirements
+
+- **[All The Commands](https://github.com/epitqvistor/AllTheCommands) 1.3.0 or later** (the first version that
+  accepts tabs from other mods). Install it first, from Waypoint's **Browse** panel (`epitqvistor/AllTheCommands`)
+  or from its release.
+- LocalExile 0.7.3-beta, game 3.29.3c or 3.29.3d.
+- LECE 1.5.0 or later, enabled in Waypoint (**Settings → Enable LECE client extender**).
+
+Without All The Commands, LECE does not load Smart Atlas's client half (it depends on `all-the-commands`), so there is
+no tab; only the chat commands below still work.
 
 ## Using the tab
 
