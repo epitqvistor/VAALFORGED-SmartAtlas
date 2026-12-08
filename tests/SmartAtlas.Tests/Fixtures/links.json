@@ -1,0 +1,21 @@
+{
+  "_comment": "Real share links copied from poe.ninja on 2026-12-08 (the first tree listed for each league). headerNodeCount is the node-count byte of the code; pageTotalPoints is the 'Points / Total' poe.ninja showed for the same tree. Both codes contain the Atlas start node 29045. No pathofexile.com or poeplanner.com link was captured (see mods/smartatlas/TESTING.md).",
+  "links": [
+    {
+      "site": "poe.ninja",
+      "league": "allflame",
+      "url": "https://poe.ninja/poe1/atlas-trees/allflame/tree/AAAABgAAiwAbALoIPwqqCwoLcQzgDr4O0xJIFbEXFBfLG04cQh2lH1QfZijQKYcqwCvXLos3_DhvOY46Rjr0QYxDqUfPSl9Oi1GCU2FVlFe9WTxazlvzXipef2AhY7VlfWa1aEBp1WwPb39xC3F1caB1J3Y6dsJ3UXd5d5t5w3oIewp9E30-f6SA8IKgg5SGWYhtixiP1JHEkiySnZQZlLCXJJ1enYedsaBdodGi3qeCqC-qrqusruevwbDEsfuyJrRZtIa1fbX9uYC6X7squ-u8qL7Xv2DDTcX-xjPG0Mecx7PHvcw1zpHPDs8e0STUh9VE2r3ip-K74zfjcOWP5k_qjerK637s5e0D9Az1TPfk-Q76svra-8H9yf7eAAA#i=0",
+      "headerNodeCount": 139,
+      "pageTotalPoints": 138,
+      "masteries": 0
+    },
+    {
+      "site": "poe.ninja",
+      "league": "covens",
+      "url": "https://poe.ninja/poe1/atlas-trees/covens/tree/AAAABgAAlwI1AwkDYgg_CRgKqgroCwoLcQyEDOAO0w9jFxQXyxjEGYIddB5vH8QoUSi_KNAqwCslK84r1zADMiQz5DSINgk3zzghOG8-MT5ZPl8_1UBqQYxBtkL_R89M200RUmhTo1ihW_Ndx13oXipiq2K5ZUNl4WfpaEBpG2ksaZRqfW3nbjxvPXCicMlxK3F1caBzpXO1dSd1XHY6dkV2wnnDegh9E32dgPCDtYRMhlmGxodmiCKJaJIslBmUxJZBlySY65nCnCmdsZ4qn4Cfjp-UoF2hh6J3ot6krKbEqCyqR6rCr3WvwbBFtf2397h2uyq767yovLy9jMVPxf7HL8dGx73JdMtvzpHRJN0_3hzfI-De4f7ip-M343DqVeqN7Evs5fVM9-T5Lfqy-tr8Yf__AAQVFU0R9HRqfb-0bz3845wp#i=0",
+      "headerNodeCount": 151,
+      "pageTotalPoints": 150,
+      "masteries": 4
+    }
+  ]
+}
