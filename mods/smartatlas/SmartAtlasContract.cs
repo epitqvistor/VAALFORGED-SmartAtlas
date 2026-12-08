@@ -1,0 +1,28 @@
+namespace Vaalytics.Mods.SmartAtlas;
+
+/// <summary>Constants shared by the server and client halves (LECE HostRuleset 0xA0 channel "smartatlas").</summary>
+public static class SmartAtlasProtocol
+{
+    public const string ModId = "smartatlas";
+    public const string ChannelName = "smartatlas";
+    public const int MaxWireNodes = 1000;
+
+    public const string PreviewRequestType = nameof(PreviewRequest);
+    public const string PreviewResultType = nameof(PreviewResult);
+    public const string ApplyRequestType = nameof(ApplyRequest);
+    public const string ApplyResultType = nameof(ApplyResult);
+}
+
+/// <summary>Client → server: check what importing <paramref name="Nodes"/> into preset <paramref name="Preset"/> (0..2) would do.</summary>
+public sealed record PreviewRequest(int Preset, ushort[] Nodes, string Source, string? League);
+
+/// <summary>Server → client: the preview of one preset. <see cref="Token"/> fingerprints the preset as it was.</summary>
+public sealed record PreviewResult(int Preset, bool CanApply, bool IsNoOp, string[] Errors, int Imported, int ToAllocate,
+    int ToRemove, int PointsAvailable, int PointsRequired, ushort[] Unknown, ushort[] Unreachable, int RespecPointsNeeded,
+    long GoldNeeded, bool CanPayRespec, bool CanPayGold, bool FreeReset, bool FreeMode, bool ValidPartAllowed, string Token);
+
+/// <summary>Client → server: apply the import previewed with <paramref name="Token"/>.</summary>
+public sealed record ApplyRequest(int Preset, ushort[] Nodes, bool ValidPartOnly, PaymentKind Payment, string Token);
+
+/// <summary>Server → client: the outcome. <see cref="Verified"/> is true only when the saved presets matched afterwards.</summary>
+public sealed record ApplyResult(int Preset, bool Success, bool Verified, string Message, int Allocated, int Removed);
