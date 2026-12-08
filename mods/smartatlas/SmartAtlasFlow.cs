@@ -31,6 +31,9 @@ public sealed class SmartAtlasFlow
     /// <summary>The saved tree being previewed, or null for a pasted link.</summary>
     public string? SavedName { get; private set; }
 
+    /// <summary>The previewed tree is a reset of the target Atlas to an empty tree.</summary>
+    public bool IsReset => Link?.Source == AtlasLinkSource.Reset;
+
     /// <summary>The player's saved trees as the server last sent them, newest first.</summary>
     public IReadOnlyList<SavedTree> Saved { get; private set; } = [];
     public string SavedStatus { get; private set; } = "";
@@ -90,6 +93,20 @@ public sealed class SmartAtlasFlow
         return Restart();
     }
 
+    /// <summary>Previews emptying <paramref name="preset"/>: every node is refunded at the usual price.</summary>
+    public PreviewRequest? BeginReset(int preset)
+    {
+        if (!CanImport || preset < 0 || preset >= ImportPlanner.PresetCount) return null;
+        TargetPreset = preset;
+        ValidPartOnly = false;
+        SavedName = null;
+        Link = new AtlasLink(AtlasLinkSource.Reset, null, 0, [], 0);
+        LinkDisplay = ResetDisplay(preset);
+        return Restart();
+    }
+
+    static string ResetDisplay(int preset) => $"Reset Atlas {preset + 1} to an empty tree";
+
     public void OnSavedList(SavedTreeList list)
     {
         Saved = list.Trees ?? [];
@@ -146,6 +163,7 @@ public sealed class SmartAtlasFlow
         if (preset == TargetPreset && State != FlowState.Error && (Link is null || Preview is not null)) return null;
         TargetPreset = preset;
         ValidPartOnly = false;
+        if (IsReset) LinkDisplay = ResetDisplay(preset);
         if (Link is null)
         {
             Reset();

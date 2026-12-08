@@ -18,7 +18,9 @@ Works with LocalExile 0.7.3-beta and LECE 1.5.0 (game 3.29.3c/d). The tab needs 
 6. Click **Import and apply to Atlas n**, then click it again (**Click again to apply to Atlas n**) to apply. Any other
    click cancels the confirmation. Only the chosen Atlas changes; the other two are never touched.
 
-**Clear** empties the link and the preview. Choosing another Atlas previews the same tree there again. The status line
+**Reset Atlas n to empty** previews emptying the target Atlas: every node is refunded at the usual price (respec
+points or gold, or free with the free reset). Confirm it with the same two clicks. **Clear** empties the link and the
+preview. Choosing another Atlas previews the same tree there again. The status line
 (and the All The Commands footer) says what is happening: *Waiting for an Atlas URL*, *Reading and validating the
 imported tree*, *The tree is valid and ready to apply*, *Configuring Atlas n*, *Atlas n successfully configured*, or the
 error.
@@ -27,7 +29,7 @@ error.
 
 The right panel keeps copies of your own trees, so you can switch between them without a link:
 
-- Type a name (for example `Abyss`) and click **Save Atlas n** (or press Enter): the target Atlas chosen on the left is
+- Type a name (for example `Abyss`) and click **Save** (or press Enter): the target Atlas chosen on the left is
   saved as it is now. Saving under an existing name replaces that tree. Without a name it is named like
   `Atlas 2 · 2026-12-08 14:05`. Up to 10 trees.
 - **Load** previews a saved tree into the target Atlas. Applying it is the same as a link: same checks, same price,

@@ -31,7 +31,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     ILabel? _link, _status, _statusDetail, _savedStatus, _savedEmpty;
     Btn? _paste, _clear, _apply, _validPart, _payment;
     readonly Btn?[] _targets = new Btn?[ImportPlanner.PresetCount];
-    Btn? _save;
+    Btn? _save, _reset;
     ITextBox? _saveName;
     readonly List<(ILabel? Label, ILabel? Value)> _rows = [];
     readonly List<SavedRow> _saved = [];
@@ -53,6 +53,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
 
         _paste = Wire(l, "paste", OnPaste);
         _save = Wire(l, "save", OnSave);
+        _reset = Wire(l, "reset", OnReset);
         _saveName = l.Find<ITextBox>("save_name_box");
         if (_saveName is not null)
         {
@@ -103,7 +104,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         _link = _status = _statusDetail = _savedStatus = _savedEmpty = null;
         _paste = _clear = _apply = _validPart = _payment = null;
         Array.Clear(_targets);
-        _save = null;
+        _save = _reset = null;
         _saveName = null;
         _rows.Clear();
         _saved.Clear();
@@ -162,7 +163,11 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
             : $"Pay with: respec points ({N(flow.Preview?.RespecPointsNeeded ?? 0)})");
         Show(_validPart, flow.CanApplyValidPart);
         Set(_apply, flow.CanApply);
-        Caption(_apply, _armed ? $"Click again to apply to Atlas {target + 1}" : $"Import and apply to Atlas {target + 1}");
+        Set(_reset, flow.CanImport);
+        Caption(_reset, $"Reset Atlas {target + 1} to empty");
+        Caption(_apply, flow.IsReset
+            ? _armed ? $"Click again to reset Atlas {target + 1}" : $"Reset Atlas {target + 1}"
+            : _armed ? $"Click again to apply to Atlas {target + 1}" : $"Import and apply to Atlas {target + 1}");
         if (_apply?.Caption is { } applyCaption) applyCaption.ForegroundColor = _armed ? Warning : flow.CanApply ? Gold : TextFaint;
 
         if (_status is not null)
@@ -177,7 +182,8 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
             };
         }
         if (_statusDetail is not null)
-            _statusDetail.Text = _armed ? $"This replaces the tree in Atlas {target + 1}. Click the button again to confirm."
+            _statusDetail.Text = _armed && flow.IsReset ? $"This empties Atlas {target + 1}. Click the button again to confirm."
+                : _armed ? $"This replaces the tree in Atlas {target + 1}. Click the button again to confirm."
                 : flow.State == FlowState.PreviewReady && flow.Preview is { Errors.Length: > 1 } bad
                     ? SmartAtlasFlow.Shorten("Also: " + string.Join(" · ", bad.Errors.Skip(1)), 84)
                 : flow.State == FlowState.PreviewReady && flow.CanApply ? "Check the preview, then press the button below it."
@@ -211,7 +217,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
             if (row.Delete.Caption is { } c) c.ForegroundColor = armed ? Warning : ButtonText;
         }
         Set(_save, true);
-        Caption(_save, $"Save Atlas {flow.TargetPreset + 1}");
+
     }
 
     void OnPaste()
@@ -234,6 +240,13 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     {
         Disarm();
         if (flow.SelectPreset(preset) is { } request) sendPreview(request);
+        Refresh();
+    }
+
+    void OnReset()
+    {
+        Disarm();
+        if (flow.BeginReset(flow.TargetPreset) is { } request) sendPreview(request);
         Refresh();
     }
 

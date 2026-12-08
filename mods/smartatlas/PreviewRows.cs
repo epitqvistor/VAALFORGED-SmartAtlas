@@ -18,6 +18,7 @@ public static class PreviewRows
         {
             ("Source", link is null ? Missing
                 : link.Source == AtlasLinkSource.Saved ? $"saved tree \"{savedName}\""
+                : link.Source == AtlasLinkSource.Reset ? "reset to an empty tree"
                 : $"{SourceName(link.Source)} · league {(link.League is { Length: > 0 } l ? $"\"{l}\"" : Missing)} · code v{link.EncodingVersion}"),
             ("Destination", $"Atlas {preset + 1}"),
             ("Imported nodes", p is null ? Missing : N(p.Imported)),
@@ -64,6 +65,7 @@ public static class PreviewRows
         AtlasLinkSource.Official => "pathofexile.com",
         AtlasLinkSource.PoePlanner => "poeplanner.com",
         AtlasLinkSource.Saved => "saved tree",
+        AtlasLinkSource.Reset => "reset",
         _ => "tree code",
     };
 }

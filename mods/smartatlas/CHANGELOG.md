@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 - 2026-12-08
+
+- **Reset Atlas n to empty** (next to the target buttons): previews emptying the target Atlas, at the same price as
+  refunding every node by hand (respec points or gold; free with the free reset or the `free` cost setting), and
+  applies it after the usual two clicks (**Reset Atlas n**, then **Click again to reset Atlas n**). Only the target
+  Atlas changes. An import that only ends up empty (valid part of a broken link) is still refused.
+- The save button says **Save**; the saved-trees hint is short enough not to overlap its caption (seen in game on 1.2.0).
+
 ## 1.2.0 - 2026-12-08
 
 - Saved trees have names: type one (for example `Abyss`) and click **Save Atlas n**, which saves the target Atlas

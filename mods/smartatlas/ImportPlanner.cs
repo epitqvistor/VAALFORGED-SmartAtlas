@@ -70,7 +70,9 @@ public static class ImportPlanner
         int available = r.Points + target.Sum(id => g.Find(id)?.GrantedPoints ?? 0);
         int required = target.Count + r.ExtraSpent;
         if (required > available) errors.Add($"The tree needs {required} points; {available} are available.");
-        if (target.Count == 0 && r.Preset >= 0 && r.Preset < PresetCount) errors.Add($"Atlas {shown} would be left empty.");
+        // No nodes at all is an explicit reset to an empty tree; an import that only ends up empty is refused.
+        if (target.Count == 0 && r.Imported.Count > 0 && r.Preset >= 0 && r.Preset < PresetCount)
+            errors.Add($"Atlas {shown} would be left empty.");
 
         var current = r.Current.ToHashSet();
         var targetSet = target.ToHashSet();
