@@ -1,6 +1,6 @@
 # Testing Smart Atlas
 
-## Automated (run 2026-12-08, version 1.1.1)
+## Automated (run 2026-12-08, version 1.1.2)
 
 `dotnet test SmartAtlas.slnx -c Release` (also run by CI): see the counts below. The suites cover:
 
@@ -21,6 +21,8 @@
 - **Saved trees** (`SavedTreesTests`): store text missing or damaged, names by Atlas and time, newest first, distinct
   ids, empty Atlas and the 10-tree limit refused, delete, bad entries dropped, the request and list JSON as the client
   sends and reads them, Load and Paste in the tab state, the saved tree named as the preview's source.
+- **Tab layout** (`TabLayoutTests`): `SmartAtlasTab.ui` is UTF-16LE with BOM, every property line is one well-formed
+  assignment, blocks balance, ids are unique. The game's own parser is not run here.
 
 - **Apply decisions** (`ReviewFixTests`): which payment is taken, when the free reset is spent, the next presets
   (Atlas 2 never touches 1 and 3), the price in the preview token, unpayable imports, official link variants.
@@ -34,7 +36,7 @@ Results, 2026-12-08:
 
 | Check | Result |
 |---|---|
-| `dotnet test SmartAtlas.slnx -c Release` | 120 passed, 0 failed |
+| `dotnet test SmartAtlas.slnx -c Release` | 122 passed, 0 failed |
 | `dotnet build mods/smartatlas/Server/smartatlas.csproj -c Release` | 0 warnings, 0 errors |
 | `dotnet build mods/smartatlas/Client/SmartAtlas.Client.csproj -c Release` | 0 warnings, 0 errors |
 | `validate_mod.py mods/smartatlas --build` (official `nativemods validate` included) | PASSED, 0 errors, 0 warnings |
@@ -55,7 +57,12 @@ nothing in the game, and pasting into the box did not work. 1.1.0 replaces the t
 The `.ui` layout loaded (title, both panels, buttons, preview rows, status), but long texts wrapped and overlapped:
 the subtitle over the title, the link caption, the saved-trees hint over its caption. Fixed in 1.1.1.
 
-### 1.1.1: not run yet
+### 1.1.1 (2026-12-08, run by the user)
+
+The tab was empty: the game refused `SmartAtlasTab.ui` (`ui_create_window ... failed`, nativemods-shim.log) because of
+an unclosed quote. Fixed in 1.1.2, with `TabLayoutTests` checking the file's syntax.
+
+### 1.1.2: not run yet
 
 Everything below is **unverified** until someone runs it in game.
 

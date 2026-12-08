@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 - 2026-12-08
+
+- Fixed: the tab was empty in 1.1.1. A broken line in `SmartAtlasTab.ui` (an unclosed quote in the saved-trees hint)
+  made the game reject the whole layout. A new test (`TabLayoutTests`) checks every line of the file.
+
 ## 1.1.1 - 2026-12-08
 
 - Tab texts no longer overlap (seen in game on 1.1.0): the game wraps a label that is too long onto a second line
