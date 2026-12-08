@@ -1,5 +1,86 @@
 # Smart Atlas
 
-Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, previewing every change first, from a Smart Atlas tab in All The Commands.
+Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, previewing every change first, from a Smart
+Atlas tab in [All The Commands](https://github.com/epitqvistor/AllTheCommands).
 
-Works with LocalExile 0.7.3-beta. Full documentation follows with version 1.0.0.
+Works with LocalExile 0.7.3-beta and LECE 1.5.0 (game 3.29.3c/d). The tab needs All The Commands **1.3.0 or later**
+(the version that accepts tabs from other mods). Without it, the chat commands below still work.
+
+## Using the tab
+
+1. On [poe.ninja](https://poe.ninja/poe1/atlas-trees), open an Atlas tree and copy the page's address.
+2. Open All The Commands (F8 or the **Commands** button) and choose the **Smart Atlas** tab.
+3. Paste the link into the box, choose **Atlas 1**, **Atlas 2** or **Atlas 3**, then click **Import** (or press Enter).
+4. Read the preview: the source and league, the target Atlas, how many nodes are imported, allocated and removed, the
+   points the tree needs against those you have, what removing nodes costs, and any problems. A value the link or the
+   server did not give is shown as `—`.
+5. Click **IMPORT AND APPLY ATLAS**, then **CONFIRM: APPLY TO ATLAS n** to apply. Any other click cancels the
+   confirmation. Only the chosen Atlas changes; the other two are never touched.
+
+**Clear** empties the box and the preview. Choosing another Atlas drops the preview, because a preview belongs to one
+Atlas. The status line under the buttons (and the All The Commands footer) says what is happening: *Waiting for an
+Atlas URL*, *Reading and validating the imported tree*, *The tree is valid and ready to apply*, *Configuring Atlas n*,
+*Atlas n successfully configured*, or the error.
+
+### What the server checks
+
+Before anything changes, the server checks the tree against its own Atlas (the same rules as clicking the tree by
+hand): every node must exist in this version of the Atlas and not be an icon, every node must connect to the start
+through other imported nodes, the target Atlas must be unlocked (Atlas II and III unlock with the bonus maps), and the
+tree must fit your Atlas points plus the points its nodes grant. A tree that would leave an Atlas empty is refused.
+
+If the only problem is nodes the Atlas does not know or cannot reach, and the server allows it, **Preview valid part
+only** shows the preview without those nodes. You can then apply that preview the same way.
+
+### Cost
+
+By default an import costs what doing it by hand costs: each removed node that was really allocated costs one Atlas
+respec point, or the gold rate per node (`AtlasPassiveRespecCost`, 2000 gold) if you choose **Pay with: gold**.
+Allocating is free. Nodes that were already stale (cut off or no longer on the Atlas) are removed for free. If your
+account has its one-off free reset, the import uses it and removals cost nothing. Like the game, any allocation spends
+that free reset. With the `costMode` setting at `free`, imports cost nothing.
+
+### "Successfully configured"
+
+Success is reported only when the save transaction committed and the Atlas presets read back from the account stash
+match what was planned. The check reads the server's cached stash, not the database file directly. If the read-back
+does not match, the tab says the tree was saved but could not be confirmed, and you should reopen the Atlas to check.
+
+## Chat commands
+
+For players without the tab (no All The Commands, or a client without LECE):
+
+| Command | What it does |
+|---|---|
+| `/smartatlas preview <1\|2\|3> <link>` | Shows the preview for that Atlas in chat. |
+| `/smartatlas apply <1\|2\|3> [valid] [respec\|gold]` | Applies the last preview of that Atlas. `valid` first shows the valid-part preview; repeat the command to apply it. Pays with respec points unless `gold` is given. |
+| `/smartatlas help` | Lists the commands. |
+
+## Supported links
+
+- `https://poe.ninja/poe1/atlas-trees/<league>/tree/<code>` (also with `/full` or `#i=0`)
+- `https://www.pathofexile.com/fullscreen-atlas-skill-tree/<code>`
+- `https://poeplanner.com/atlas-tree/<code>`
+- a bare tree code
+
+See [docs/IMPORTER.md](../../docs/IMPORTER.md) for the format.
+
+## Settings
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `costMode` | `paid` | `paid`: removing nodes costs respec points or gold as by hand. `free`: imports cost nothing. |
+| `allowValidPartApply` | `true` | Offer **Preview valid part only** when a link has unknown or unreachable nodes. |
+| `maxNodesPerImport` | `300` | Links with more nodes are refused (1 to 1000). |
+
+## Limitations
+
+- The server runs the 3.29 Atlas. A tree from a later league may name nodes this Atlas does not have; they are listed
+  as unknown, never swapped for other nodes.
+- Masteries in a link are not part of the 3.29 Atlas and are never applied (the preview notes them).
+- The tab needs All The Commands 1.3.0+. The tab, the apply flow in game, and hot reload have **not been tested in
+  game yet**: see [TESTING.md](TESTING.md).
+
+## License
+
+MIT. The NMOD envelope layout follows the official LocalExile-Mods server bridges (Apache-2.0).

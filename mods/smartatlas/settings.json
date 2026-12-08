@@ -15,7 +15,7 @@
       "type": "bool",
       "default": true,
       "label": "Allow applying the valid part",
-      "description": "When a link has nodes this Atlas does not know, offer an explicit Apply valid part only button instead of refusing outright."
+      "description": "When a link has nodes this Atlas does not know or cannot reach, offer a preview of the valid part only, which you can then apply, instead of refusing outright."
     },
     "maxNodesPerImport": {
       "type": "integer",
