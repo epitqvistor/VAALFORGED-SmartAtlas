@@ -12,28 +12,30 @@ internal static class SavedTreeService
         AccountStash stash = Game.PersonalStashOf(player);
         return request.Action switch
         {
-            SavedTreeAction.Save => Save(player, stash, request.Preset),
+            SavedTreeAction.Save => Save(player, stash, request.Preset, request.Name),
             SavedTreeAction.Delete => Delete(stash, request.Id),
             _ => List(stash, true, ""),
         };
     }
 
-    static SavedTreeList Save(Player player, AccountStash stash, int preset)
+    static SavedTreeList Save(Player player, AccountStash stash, int preset, string? name)
     {
         if (preset is < 0 or >= ImportPlanner.PresetCount) return List(stash, false, SmartAtlasChat.ErrorPreset);
         ushort[] nodes = [.. AtlasState.Current(player, preset)];
         SavedTree? saved = null;
+        bool replaced = false;
         string? error = null;
         stash.ChangeModuleData(SavedTreeStore.Key, text =>
         {
-            if (!SavedTreeStore.TryAdd(SavedTreeStore.Parse(text), preset, nodes, DateTimeOffset.Now,
-                    out IReadOnlyList<SavedTree> next, out saved, out error))
+            if (!SavedTreeStore.TryAdd(SavedTreeStore.Parse(text), preset, nodes, DateTimeOffset.Now, name,
+                    out IReadOnlyList<SavedTree> next, out saved, out replaced, out error))
                 return null;
             return SavedTreeStore.Serialize(next);
         });
         return saved is null
             ? List(stash, false, error ?? "The tree was not saved.")
-            : List(stash, true, $"Saved Atlas {preset + 1} as \"{saved.Name}\".");
+            : List(stash, true, replaced ? $"Updated \"{saved.Name}\" from Atlas {preset + 1}."
+                : $"Saved Atlas {preset + 1} as \"{saved.Name}\".");
     }
 
     static SavedTreeList Delete(AccountStash stash, string? id)

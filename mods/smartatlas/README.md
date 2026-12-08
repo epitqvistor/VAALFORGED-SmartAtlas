@@ -27,7 +27,9 @@ error.
 
 The right panel keeps copies of your own trees, so you can switch between them without a link:
 
-- **Save Atlas 1/2/3** saves that Atlas as it is now, named like `Atlas 2 · 2026-12-08 14:05`. Up to 10 trees.
+- Type a name (for example `Abyss`) and click **Save Atlas n** (or press Enter): the target Atlas chosen on the left is
+  saved as it is now. Saving under an existing name replaces that tree. Without a name it is named like
+  `Atlas 2 · 2026-12-08 14:05`. Up to 10 trees.
 - **Load** previews a saved tree into the target Atlas. Applying it is the same as a link: same checks, same price,
   same two clicks.
 - **Delete** turns into **Sure?**; click it again to delete.

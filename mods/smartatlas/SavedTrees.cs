@@ -18,6 +18,7 @@ public static class SavedTreeStore
 {
     public const string Key = "smartatlas.saved";
     public const int MaxTrees = 10;
+    public const int MaxNameLength = 32;
     public const string ErrorFull = "You already have 10 saved trees; delete one first.";
 
     public static string DefaultName(int preset, DateTimeOffset at) =>
@@ -55,21 +56,39 @@ public static class SavedTreeStore
         return Encoding.UTF8.GetString(buffer.WrittenSpan);
     }
 
-    /// <summary>Saves <paramref name="nodes"/> of preset <paramref name="preset"/> as the newest tree.</summary>
+    /// <summary>A name as typed: no control characters or quotes, single spaces, at most <see cref="MaxNameLength"/>.</summary>
+    public static string CleanName(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "";
+        var kept = raw.Where(c => !char.IsControl(c) && c != '"').ToArray();
+        string name = string.Join(' ', new string(kept).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return name.Length <= MaxNameLength ? name : name[..MaxNameLength].TrimEnd();
+    }
+
+    /// <summary>Saves <paramref name="nodes"/> of preset <paramref name="preset"/> as the newest tree, under
+    /// <paramref name="name"/> (blank: Atlas and time). A tree with the same name (case ignored) is replaced, so
+    /// saving "Abyss" again updates it and never counts against <see cref="MaxTrees"/>.</summary>
     public static bool TryAdd(IReadOnlyList<SavedTree> trees, int preset, IReadOnlyList<ushort> nodes, DateTimeOffset at,
-        out IReadOnlyList<SavedTree> next, out SavedTree? saved, out string? error)
+        string? name, out IReadOnlyList<SavedTree> next, out SavedTree? saved, out bool replaced, out string? error)
     {
         next = trees;
         saved = null;
+        replaced = false;
         if (preset is < 0 or >= ImportPlanner.PresetCount) { error = SmartAtlasChat.ErrorPreset; return false; }
         if (nodes.Count == 0) { error = $"Atlas {preset + 1} has no allocated nodes to save."; return false; }
-        if (trees.Count >= MaxTrees) { error = ErrorFull; return false; }
+
+        string clean = CleanName(name);
+        if (clean.Length == 0) clean = DefaultName(preset, at);
+        SavedTree? old = trees.FirstOrDefault(t => string.Equals(t.Name, clean, StringComparison.OrdinalIgnoreCase));
+        IReadOnlyList<SavedTree> rest = old is null ? trees : [.. trees.Where(t => t.Id != old.Id)];
+        if (old is null && trees.Count >= MaxTrees) { error = ErrorFull; return false; }
 
         long ms = at.ToUnixTimeMilliseconds();
         string id = ms.ToString(CultureInfo.InvariantCulture);
-        for (int n = 2; trees.Any(t => t.Id == id); n++) id = $"{ms}-{n}";
-        saved = new SavedTree(id, DefaultName(preset, at), preset, [.. nodes.Distinct()], ms);
-        next = [saved, .. trees];
+        for (int n = 2; rest.Any(t => t.Id == id); n++) id = $"{ms}-{n}";
+        saved = new SavedTree(id, clean, preset, [.. nodes.Distinct()], ms);
+        next = [saved, .. rest];
+        replaced = old is not null;
         error = null;
         return true;
     }

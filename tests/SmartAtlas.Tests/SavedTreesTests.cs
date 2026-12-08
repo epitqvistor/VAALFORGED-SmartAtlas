@@ -10,7 +10,7 @@ public class SavedTreesTests
 
     static IReadOnlyList<SavedTree> Add(IReadOnlyList<SavedTree> trees, int preset, ushort[] nodes, DateTimeOffset at)
     {
-        Assert.True(SavedTreeStore.TryAdd(trees, preset, nodes, at, out var next, out _, out string? error), error);
+        Assert.True(SavedTreeStore.TryAdd(trees, preset, nodes, at, null, out var next, out _, out _, out string? error), error);
         return next;
     }
 
@@ -46,14 +46,16 @@ public class SavedTreesTests
     [Fact]
     public void Store_Add_SameMomentTwice_GetsDistinctIds()
     {
-        var trees = Add(Add([], 0, [1], At), 0, [1], At);
+        Assert.True(SavedTreeStore.TryAdd([], 0, [1], At, "One", out var trees, out _, out _, out _));
+        Assert.True(SavedTreeStore.TryAdd(trees, 0, [1], At, "Two", out trees, out _, out _, out _));
+        Assert.Equal(2, trees.Count);
         Assert.NotEqual(trees[0].Id, trees[1].Id);
     }
 
     [Fact]
     public void Store_Add_EmptyPreset_Refused()
     {
-        Assert.False(SavedTreeStore.TryAdd([], 1, [], At, out var next, out var saved, out string? error));
+        Assert.False(SavedTreeStore.TryAdd([], 1, [], At, null, out var next, out var saved, out _, out string? error));
         Assert.Equal("Atlas 2 has no allocated nodes to save.", error);
         Assert.Null(saved);
         Assert.Empty(next);
@@ -64,7 +66,7 @@ public class SavedTreesTests
     {
         IReadOnlyList<SavedTree> trees = [];
         for (int i = 0; i < SavedTreeStore.MaxTrees; i++) trees = Add(trees, 0, [1], At.AddMinutes(i));
-        Assert.False(SavedTreeStore.TryAdd(trees, 0, [1], At, out var next, out _, out string? error));
+        Assert.False(SavedTreeStore.TryAdd(trees, 0, [1], At, "A new name", out var next, out _, out _, out string? error));
         Assert.Equal("You already have 10 saved trees; delete one first.", error);
         Assert.Equal(10, next.Count);
     }
@@ -164,5 +166,58 @@ public class SavedTreesTests
         var link = new AtlasLink(AtlasLinkSource.Saved, null, 0, tree.Nodes, 0);
         var rows = PreviewRows.Build(link, null, 0, tree.Name);
         Assert.Equal("saved tree \"Atlas 1 · 2026-12-08 14:05\"", rows[0].Value);
+    }
+
+    [Fact]
+    public void Store_Add_WithAName_UsesIt()
+    {
+        Assert.True(SavedTreeStore.TryAdd([], 2, [5, 6], At, "  Abyss  ", out var next, out var saved, out bool replaced, out _));
+        Assert.Equal("Abyss", saved!.Name);
+        Assert.False(replaced);
+        Assert.Equal("Abyss", next[0].Name);
+        Assert.Equal(2, next[0].Preset);
+    }
+
+    [Fact]
+    public void Store_Add_SameName_ReplacesThatTree_EvenWhenFull()
+    {
+        IReadOnlyList<SavedTree> trees = [];
+        Assert.True(SavedTreeStore.TryAdd(trees, 0, [1], At, "Abyss", out trees, out _, out _, out _));
+        for (int i = 1; i < SavedTreeStore.MaxTrees; i++) trees = Add(trees, 0, [1], At.AddMinutes(i));
+        Assert.True(SavedTreeStore.TryAdd(trees, 1, [7, 8, 9], At.AddHours(1), "abyss", out var next, out var saved, out bool replaced, out string? error), error);
+        Assert.True(replaced);
+        Assert.Equal(SavedTreeStore.MaxTrees, next.Count);
+        Assert.Single(next, t => t.Name.Equals("abyss", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal("abyss", next[0].Name);
+        Assert.Equal(new ushort[] { 7, 8, 9 }, next[0].Nodes);
+        Assert.Equal(saved!.Id, next[0].Id);
+    }
+
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("   ", "")]
+    [InlineData("Ab\"yss map", "Abyss map")]
+    [InlineData("a   b", "a b")]
+    public void Store_CleanName(string? raw, string expected) => Assert.Equal(expected, SavedTreeStore.CleanName(raw));
+
+    [Fact]
+    public void Store_CleanName_CapsLength()
+    {
+        Assert.Equal(SavedTreeStore.MaxNameLength, SavedTreeStore.CleanName(new string('n', 100)).Length);
+    }
+
+    [Fact]
+    public void Store_Add_BlankName_GetsTheDefault()
+    {
+        Assert.True(SavedTreeStore.TryAdd([], 0, [1], At, " ", out var next, out _, out _, out _));
+        Assert.Equal("Atlas 1 · 2026-12-08 14:05", next[0].Name);
+    }
+
+    [Fact]
+    public void Json_SavedTreeRequest_CarriesTheName()
+    {
+        string json = JsonSerializer.Serialize(new SavedTreeRequest(SavedTreeAction.Save, 1, null, "Abyss"), Client);
+        Assert.True(SmartAtlasJson.TryReadSavedTreeRequest(json, out SavedTreeRequest? r));
+        Assert.Equal("Abyss", r!.Name);
     }
 }

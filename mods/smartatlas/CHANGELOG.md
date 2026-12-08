@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-12-08
+
+- Saved trees have names: type one (for example `Abyss`) and click **Save Atlas n**, which saves the target Atlas
+  chosen on the left. One Save button replaces the three per-Atlas buttons. Saving under a name that exists replaces
+  that tree (and never counts against the 10-tree limit); a blank name falls back to Atlas and time. Names keep up to
+  32 characters, without quotes or control characters. Enter in the name box saves too.
+- Wire: `SavedTreeRequest` carries `name`; `serverHalf.minVersion` is 1.2.0.
+
 ## 1.1.2 - 2026-12-08
 
 - Fixed: the tab was empty in 1.1.1. A broken line in `SmartAtlasTab.ui` (an unclosed quote in the saved-trees hint)

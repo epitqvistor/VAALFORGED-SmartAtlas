@@ -81,7 +81,9 @@ public static class SmartAtlasJson
             if (TryGet(root, "preset", out _) && !TryInt(root, "preset", out preset)) return false;
             string? id = null;
             if (TryGet(root, "id", out _) && !TryString(root, "id", out id)) return false;
-            request = new SavedTreeRequest((SavedTreeAction)action, preset, id);
+            string? name = null;
+            if (TryGet(root, "name", out _) && !TryString(root, "name", out name)) return false;
+            request = new SavedTreeRequest((SavedTreeAction)action, preset, id, name);
             return true;
         }
         catch (JsonException) { return false; }

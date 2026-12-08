@@ -31,7 +31,8 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     ILabel? _link, _status, _statusDetail, _savedStatus, _savedEmpty;
     Btn? _paste, _clear, _apply, _validPart, _payment;
     readonly Btn?[] _targets = new Btn?[ImportPlanner.PresetCount];
-    readonly Btn?[] _saves = new Btn?[ImportPlanner.PresetCount];
+    Btn? _save;
+    ITextBox? _saveName;
     readonly List<(ILabel? Label, ILabel? Value)> _rows = [];
     readonly List<SavedRow> _saved = [];
     PaymentKind _pay = PaymentKind.RespecPoints;
@@ -51,6 +52,17 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         _savedEmpty = l.Find<ILabel>("saved_empty");
 
         _paste = Wire(l, "paste", OnPaste);
+        _save = Wire(l, "save", OnSave);
+        _saveName = l.Find<ITextBox>("save_name_box");
+        if (_saveName is not null)
+        {
+            try
+            {
+                _saveName.MaxLength = SavedTreeStore.MaxNameLength;
+                _saveName.Submitted += _ => OnSave();
+            }
+            catch (Exception ex) { context.Logger.Warn($"Smart Atlas: the name box could not be set up: {ex.Message}"); }
+        }
         _clear = Wire(l, "clear", OnClear);
         _apply = Wire(l, "apply", OnApply);
         _validPart = Wire(l, "valid_part", OnValidPart);
@@ -59,7 +71,6 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         {
             int preset = i;
             _targets[i] = Wire(l, $"target_{i + 1}", () => OnTarget(preset));
-            _saves[i] = Wire(l, $"save_{i + 1}", () => OnSave(preset));
         }
         for (int i = 0; i < RowCount; i++)
             _rows.Add((l.Find<ILabel>($"row_{i}_label"), l.Find<ILabel>($"row_{i}_value")));
@@ -92,7 +103,8 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         _link = _status = _statusDetail = _savedStatus = _savedEmpty = null;
         _paste = _clear = _apply = _validPart = _payment = null;
         Array.Clear(_targets);
-        Array.Clear(_saves);
+        _save = null;
+        _saveName = null;
         _rows.Clear();
         _saved.Clear();
         _armed = false;
@@ -198,7 +210,8 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
             Caption(row.Delete, armed ? "Sure?" : "Delete");
             if (row.Delete.Caption is { } c) c.ForegroundColor = armed ? Warning : ButtonText;
         }
-        for (int i = 0; i < _saves.Length; i++) Set(_saves[i], trees.Count < SavedTreeStore.MaxTrees);
+        Set(_save, true);
+        Caption(_save, $"Save Atlas {flow.TargetPreset + 1}");
     }
 
     void OnPaste()
@@ -254,10 +267,16 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         Refresh();
     }
 
-    void OnSave(int preset)
+    /// <summary>Saves the target Atlas under the typed name (blank: Atlas and time); the same name replaces that tree.</summary>
+    void OnSave()
     {
         Disarm();
-        sendSaved(new SavedTreeRequest(SavedTreeAction.Save, preset));
+        string? name = null;
+        try { name = _saveName?.Text; }
+        catch (Exception ex) { context.Logger.Warn($"Smart Atlas: the name box could not be read: {ex.Message}"); }
+        sendSaved(new SavedTreeRequest(SavedTreeAction.Save, flow.TargetPreset, null, SavedTreeStore.CleanName(name)));
+        try { if (_saveName is not null && !string.IsNullOrEmpty(name)) _saveName.Text = ""; }
+        catch (Exception) { /* the box keeps the name; saving worked anyway */ }
         Refresh();
     }
 

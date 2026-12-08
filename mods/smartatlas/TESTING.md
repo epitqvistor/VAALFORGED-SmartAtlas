@@ -1,6 +1,6 @@
 # Testing Smart Atlas
 
-## Automated (run 2026-12-08, version 1.1.2)
+## Automated (run 2026-12-08, version 1.2.0)
 
 `dotnet test SmartAtlas.slnx -c Release` (also run by CI): see the counts below. The suites cover:
 
@@ -36,7 +36,7 @@ Results, 2026-12-08:
 
 | Check | Result |
 |---|---|
-| `dotnet test SmartAtlas.slnx -c Release` | 122 passed, 0 failed |
+| `dotnet test SmartAtlas.slnx -c Release` | 132 passed, 0 failed |
 | `dotnet build mods/smartatlas/Server/smartatlas.csproj -c Release` | 0 warnings, 0 errors |
 | `dotnet build mods/smartatlas/Client/SmartAtlas.Client.csproj -c Release` | 0 warnings, 0 errors |
 | `validate_mod.py mods/smartatlas --build` (official `nativemods validate` included) | PASSED, 0 errors, 0 warnings |
@@ -62,7 +62,12 @@ the subtitle over the title, the link caption, the saved-trees hint over its cap
 The tab was empty: the game refused `SmartAtlasTab.ui` (`ui_create_window ... failed`, nativemods-shim.log) because of
 an unclosed quote. Fixed in 1.1.2, with `TabLayoutTests` checking the file's syntax.
 
-### 1.1.2: not run yet
+### 1.1.2 (2026-12-08, run by the user)
+
+The layout loaded without overlaps; **Save Atlas 1** saved a 138-node tree (`Atlas 1 · 2026-12-08 05:50`). Asked for
+named saves instead of three Save buttons: 1.2.0.
+
+### 1.2.0: not run yet
 
 Everything below is **unverified** until someone runs it in game.
 
@@ -76,7 +81,7 @@ Everything below is **unverified** until someone runs it in game.
 | 6 | Respec points / gold are taken as the preview says; the gold counter updates. | not run yet |
 | 7 | A link with unknown nodes is refused; **Preview valid part only** then apply works when the setting allows it. | not run yet |
 | 8 | Importing the same tree again says it already matches, at no cost. | not run yet |
-| 9 | **Save Atlas 1** adds a row (`Atlas 1 · date time`, node count); an empty Atlas is refused with a message. | not run yet |
+| 9 | Typing `Abyss` and clicking **Save Atlas n** (or Enter) adds a row `Abyss`; saving `Abyss` again updates it; a blank name gives `Atlas n · date time`; an empty Atlas is refused with a message. Whether the name box can be read on 3.29.3d is unverified (3.29.3c expected to work). | not run yet |
 | 10 | **Load** on a saved row previews it into the target Atlas; two clicks apply it. | not run yet |
 | 11 | **Delete** shows **Sure?**; the second click removes the row. The list survives a relog and is shared by the account's characters in the league. | not run yet |
 | 12 | `/smartatlas preview 1 <link>` and `/smartatlas apply 1` work without the tab. | not run yet |

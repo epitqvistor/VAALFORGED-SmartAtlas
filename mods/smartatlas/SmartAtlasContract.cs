@@ -33,9 +33,10 @@ public sealed record ApplyResult(int Preset, bool Success, bool Verified, string
 
 public enum SavedTreeAction { List, Save, Delete }
 
-/// <summary>Client → server: list the saved trees, save preset <paramref name="Preset"/> (0..2) as a new one, or delete
-/// the one with <paramref name="Id"/>.</summary>
-public sealed record SavedTreeRequest(SavedTreeAction Action, int Preset = 0, string? Id = null);
+/// <summary>Client → server: list the saved trees, save preset <paramref name="Preset"/> (0..2) under
+/// <paramref name="Name"/> (blank: Atlas and time; an existing name is replaced), or delete the one with
+/// <paramref name="Id"/>.</summary>
+public sealed record SavedTreeRequest(SavedTreeAction Action, int Preset = 0, string? Id = null, string? Name = null);
 
 /// <summary>Server → client: the saved trees after a request, newest first, and what happened.</summary>
 public sealed record SavedTreeList(bool Success, string Message, SavedTree[] Trees);

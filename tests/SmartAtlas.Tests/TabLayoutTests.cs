@@ -17,10 +17,18 @@ public class TabLayoutTests
     [Fact]
     public void Layout_EveryPropertyLine_IsOneWellFormedAssignment()
     {
-        var property = new Regex(@"^\s*[a-z_]+ = (""[^""]*""|[^"";]+);$");
+        var property = new Regex(@"^\s*[a-z_]+ = [^"";]*(""[^""]*""[^"";]*)*;$");
         string[] lines = Layout().Split("\r\n");
         foreach (string line in lines.Where(l => l.Contains(" = ") && !l.TrimStart().StartsWith("//") && !l.StartsWith("const ")))
             Assert.Matches(property, line);
+    }
+
+    [Fact]
+    public void Layout_SyntaxCheck_CatchesAnUnclosedQuote()
+    {
+        var property = new Regex(@"^\s*[a-z_]+ = [^"";]*(""[^""]*""[^"";]*)*;$");
+        Assert.DoesNotMatch(property, "		text = \"Copies of your own trees.\"; Load it.\";");
+        Assert.Matches(property, "		font = Fonts[ \"TextBox\" ].Normal;");
     }
 
     [Fact]

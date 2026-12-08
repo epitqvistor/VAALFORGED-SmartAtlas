@@ -3,7 +3,7 @@
   "name": "Smart Atlas",
   "description": "Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own trees, previewing every change first, from a Smart Atlas tab in All The Commands.",
   "author": "Vaalytics",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "compatibleClientVersions": [
     "0.7.3-beta"
   ],
@@ -37,7 +37,7 @@
     "contentRegistries": [],
     "serverHalf": {
       "id": "smartatlas",
-      "minVersion": "1.1.0",
+      "minVersion": "1.2.0",
       "supportsGracefulFallback": true,
       "channelName": "smartatlas"
     }
