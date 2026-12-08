@@ -109,7 +109,8 @@ jobs:
       - name: Use that SDK
         if: steps.projects.outputs.any == 'true'
         shell: pwsh
-        run: Set-Content global.json '{ "sdk": { "version": "10.0.404", "rollForward": "disable" } }'
+        run: |
+          Set-Content global.json '{ "sdk": { "version": "10.0.404", "rollForward": "disable" } }'
 
       - name: Build
         if: steps.projects.outputs.any == 'true'
