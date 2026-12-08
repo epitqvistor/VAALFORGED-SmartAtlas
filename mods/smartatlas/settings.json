@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "settings": {
+    "costMode": {
+      "type": "choice",
+      "default": "paid",
+      "options": [
+        "paid",
+        "free"
+      ],
+      "label": "Import cost",
+      "description": "paid: removing nodes costs respec points or gold exactly as refunding them by hand. free: an import replaces the Atlas tree at no cost."
+    },
+    "allowValidPartApply": {
+      "type": "bool",
+      "default": true,
+      "label": "Allow applying the valid part",
+      "description": "When a link has nodes this Atlas does not know or cannot reach, offer a preview of the valid part only, which you can then apply, instead of refusing outright."
+    },
+    "maxNodesPerImport": {
+      "type": "integer",
+      "default": 300,
+      "min": 1,
+      "max": 1000,
+      "label": "Most nodes per import",
+      "description": "Links with more Atlas nodes than this are refused."
+    }
+  }
+}

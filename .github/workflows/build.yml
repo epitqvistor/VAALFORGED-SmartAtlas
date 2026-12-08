@@ -75,6 +75,21 @@ jobs:
           if ($problems.Count) { $problems | ForEach-Object { Write-Host "error: $_" }; exit 1 }
           Write-Host "mods.json matches $($folders.Count) mod folder(s)."
 
+      # LECE treats warnings as errors, so a newer SDK's new analyzer rules can fail its build: pin the SDK.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.404
+
+      - name: Use that SDK
+        shell: pwsh
+        run: |
+          Set-Content global.json '{ "sdk": { "version": "10.0.404", "rollForward": "disable" } }'
+
+      - name: Unit tests
+        if: hashFiles('SmartAtlas.slnx') != ''
+        shell: pwsh
+        run: dotnet test SmartAtlas.slnx -c Release
+
       - name: Find projects
         id: projects
         shell: pwsh
@@ -99,18 +114,6 @@ jobs:
           repository: LocalExile/LocalExile-ClientExtender
           ref: ${{ env.LECE_VERSION }}
           path: lece
-
-      # LECE treats warnings as errors, so a newer SDK's new analyzer rules can fail its build: pin the SDK.
-      - uses: actions/setup-dotnet@v4
-        if: steps.projects.outputs.any == 'true'
-        with:
-          dotnet-version: 10.0.404
-
-      - name: Use that SDK
-        if: steps.projects.outputs.any == 'true'
-        shell: pwsh
-        run: |
-          Set-Content global.json '{ "sdk": { "version": "10.0.404", "rollForward": "disable" } }'
 
       - name: Build
         if: steps.projects.outputs.any == 'true'

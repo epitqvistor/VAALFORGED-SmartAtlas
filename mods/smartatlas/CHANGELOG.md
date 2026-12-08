@@ -1,0 +1,67 @@
+# Changelog
+
+## 1.4.0 - 2026-12-08
+
+- Not enough Atlas points no longer refuses an import: the tree is cut to what the points allow (the character's
+  points, plus what the kept nodes grant, less points spent elsewhere). Nodes are kept nearest the start first, so the
+  kept part stays connected. The preview says how many nodes are left out (Points row and status, in orange); apply
+  confirms as usual. Only when not even one node fits is the import refused. No points are added.
+- Wire: `PreviewResult.skippedForPoints`; `serverHalf.minVersion` is 1.4.0.
+
+## 1.3.0 - 2026-12-08
+
+- **Reset Atlas n to empty** (next to the target buttons): previews emptying the target Atlas, at the same price as
+  refunding every node by hand (respec points or gold; free with the free reset or the `free` cost setting), and
+  applies it after the usual two clicks (**Reset Atlas n**, then **Click again to reset Atlas n**). Only the target
+  Atlas changes. An import that only ends up empty (valid part of a broken link) is still refused.
+- The save button says **Save**; the saved-trees hint is short enough not to overlap its caption (seen in game on 1.2.0).
+
+## 1.2.0 - 2026-12-08
+
+- Saved trees have names: type one (for example `Abyss`) and click **Save Atlas n**, which saves the target Atlas
+  chosen on the left. One Save button replaces the three per-Atlas buttons. Saving under a name that exists replaces
+  that tree (and never counts against the 10-tree limit); a blank name falls back to Atlas and time. Names keep up to
+  32 characters, without quotes or control characters. Enter in the name box saves too.
+- Wire: `SavedTreeRequest` carries `name`; `serverHalf.minVersion` is 1.2.0.
+
+## 1.1.2 - 2026-12-08
+
+- Fixed: the tab was empty in 1.1.1. A broken line in `SmartAtlasTab.ui` (an unclosed quote in the saved-trees hint)
+  made the game reject the whole layout. A new test (`TabLayoutTests`) checks every line of the file.
+
+## 1.1.1 - 2026-12-08
+
+- Tab texts no longer overlap (seen in game on 1.1.0): the game wraps a label that is too long onto a second line
+  over its neighbour. Shorter subtitle, link caption and saved-trees hint; the status line and the saved-trees message
+  have room for two lines; wider payment and valid-part buttons.
+- Preview values fit one line: Problems shows the first problem and "(+n more)" (the others are listed under the
+  status), Node ids shows up to 4 ids per list.
+
+## 1.1.0 - 2026-12-08
+
+- The tab is now a `.ui` layout (`client-assets/Metadata/UI/Mods/smartatlas/SmartAtlasTab.ui`, declared in
+  `nativeClient.overlays`) in the All The Commands style: an Import panel and a My saved trees panel. In 1.0.0 the tab
+  built its labels in code, and the game draws such labels without a font, so only the box and the Atlas buttons showed.
+- **Paste link** reads the link from the clipboard and previews it at once. The text box is gone: pasting into it did
+  not work in game.
+- **My saved trees**: **Save Atlas 1/2/3** keeps a copy of that Atlas as it is now (up to 10, named by Atlas and time),
+  per account and league, on the server (account stash module data `smartatlas.saved`). **Load** previews a saved
+  tree into the target Atlas through the same preview, price and two-click confirmation as a link; **Delete** asks
+  "Sure?" first.
+- Choosing another target Atlas previews the same tree there again instead of dropping it.
+- Wire: `SavedTreeRequest` / `SavedTreeList` on the `smartatlas` channel; `serverHalf.minVersion` is 1.1.0.
+
+## 1.0.0 - 2026-12-08
+
+- Smart Atlas tab inside All The Commands (needs All The Commands 1.3.0 or later): paste a poe.ninja Atlas tree link, pick Atlas 1, 2 or 3, read the preview, then confirm IMPORT AND APPLY ATLAS (two clicks).
+- Link decoding for poe.ninja, pathofexile.com, poeplanner.com and bare tree codes; masteries in a link are reported and never applied.
+- The server checks every node against its own Atlas graph, the start connection, the preset lock and the point budget before anything changes. Unknown or unreachable nodes refuse the import unless the player previews and confirms the valid part only (setting).
+- Removed nodes cost respec points or gold exactly as refunding them by hand, or nothing when the account has its free reset, or with the `costMode` setting set to `free`.
+- The change is saved in one transaction and read back before the tab reports success.
+- Chat fallback: `/smartatlas preview|apply|help`.
+- The confirmed price is part of the preview token: an import whose tree or cost changed after the preview is refused without charging anything. An import nobody can pay for is shown as a problem.
+- pathofexile.com links with a game version segment, and `atlas-skill-tree` links, are accepted.
+
+## 0.1.0 - unreleased
+
+- Project skeleton: server and client halves, unit tests, CI.

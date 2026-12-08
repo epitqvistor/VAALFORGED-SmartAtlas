@@ -21,7 +21,7 @@ Waypoint then lists its mods and installs one from its release (`<id>-v<version>
 
 | Mod | Description |
 |---|---|
-| _none yet_ | |
+| [Smart Atlas](mods/smartatlas) (`smartatlas`) | Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own trees, previewing every change first, from a Smart Atlas tab in All The Commands. |
 
 ## Contributing
 
