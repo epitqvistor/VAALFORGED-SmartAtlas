@@ -23,7 +23,8 @@ public sealed record PreviewRequest(int Preset, ushort[] Nodes, string Source, s
 /// <summary>Server → client: the preview of one preset. <see cref="Token"/> fingerprints the preset as it was.</summary>
 public sealed record PreviewResult(int Preset, bool CanApply, bool IsNoOp, string[] Errors, int Imported, int ToAllocate,
     int ToRemove, int PointsAvailable, int PointsRequired, ushort[] Unknown, ushort[] Unreachable, int RespecPointsNeeded,
-    long GoldNeeded, bool CanPayRespec, bool CanPayGold, bool FreeReset, bool FreeMode, bool ValidPartAllowed, string Token);
+    long GoldNeeded, bool CanPayRespec, bool CanPayGold, bool FreeReset, bool FreeMode, bool ValidPartAllowed, string Token,
+    int SkippedForPoints = 0);
 
 /// <summary>Client → server: apply the import previewed with <paramref name="Token"/>.</summary>
 public sealed record ApplyRequest(int Preset, ushort[] Nodes, bool ValidPartOnly, PaymentKind Payment, string Token);

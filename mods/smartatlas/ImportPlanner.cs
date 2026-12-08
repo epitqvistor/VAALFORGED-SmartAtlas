@@ -18,7 +18,7 @@ public sealed record PlanRequest(int Preset, IReadOnlyList<ushort> Current, IRea
 /// <summary>The planned allocation of one preset and everything that stands in its way.</summary>
 public sealed record ImportPlan(int Preset, IReadOnlyList<ushort> Target, IReadOnlyList<ushort> ToAllocate,
     IReadOnlyList<ushort> ToRemove, IReadOnlyList<ushort> Unknown, IReadOnlyList<ushort> Unreachable,
-    int PointsAvailable, int PointsRequired, IReadOnlyList<string> Errors)
+    int PointsAvailable, int PointsRequired, IReadOnlyList<string> Errors, IReadOnlyList<ushort> SkippedForPoints)
 {
     public bool CanApply => Errors.Count == 0;
     public bool IsNoOp => ToAllocate.Count == 0 && ToRemove.Count == 0;
@@ -67,11 +67,21 @@ public static class ImportPlanner
             if (unreachable.Count > 0) errors.Add($"{unreachable.Count} node(s) are not connected to the start.");
         }
 
-        int available = r.Points + target.Sum(id => g.Find(id)?.GrantedPoints ?? 0);
         int required = target.Count + r.ExtraSpent;
-        if (required > available) errors.Add($"The tree needs {required} points; {available} are available.");
+        int fullAvailable = r.Points + target.Sum(id => Granted(g, id));
+        List<ushort> skipped = [];
+        if (required > fullAvailable)
+        {
+            // Not enough points: keep what the points allow, nearest the start first, still connected.
+            HashSet<ushort> kept = Trim(g, target, r.Points - r.ExtraSpent);
+            skipped = target.Where(id => !kept.Contains(id)).ToList();
+            target = target.Where(kept.Contains).ToList();
+        }
+        int available = r.Points + target.Sum(id => Granted(g, id));
+        if (target.Count == 0 && skipped.Count > 0)
+            errors.Add($"The tree needs {required} points; {fullAvailable} are available.");
         // No nodes at all is an explicit reset to an empty tree; an import that only ends up empty is refused.
-        if (target.Count == 0 && r.Imported.Count > 0 && r.Preset >= 0 && r.Preset < PresetCount)
+        else if (target.Count == 0 && r.Imported.Count > 0 && r.Preset >= 0 && r.Preset < PresetCount)
             errors.Add($"Atlas {shown} would be left empty.");
 
         var current = r.Current.ToHashSet();
@@ -79,7 +89,7 @@ public static class ImportPlanner
         return new ImportPlan(r.Preset, target,
             target.Where(id => !current.Contains(id)).ToList(),
             r.Current.Distinct().Where(id => !targetSet.Contains(id)).ToList(),
-            unknown, unreachable, available, required, errors);
+            unknown, unreachable, available, required, errors, skipped);
     }
 
     public static CostQuote Quote(AtlasGraphView g, ImportPlan p, IReadOnlyList<ushort> current, int respecPoints,
@@ -144,6 +154,38 @@ public static class ImportPlanner
 
     static bool IsOnGraph(AtlasGraphView g, ushort id) =>
         id != g.Start && g.Find(id) is { IsJustIcon: false } && g.Links.ContainsKey(id);
+
+    static int Granted(AtlasGraphView g, ushort id) => g.Find(id)?.GrantedPoints ?? 0;
+
+    /// <summary>The nodes of <paramref name="target"/> that <paramref name="budget"/> points (plus the points the kept
+    /// nodes grant) pay for, taken breadth-first from the start; ties keep the link's order. A node is only reached
+    /// through kept nodes, so the result stays connected.</summary>
+    static HashSet<ushort> Trim(AtlasGraphView g, List<ushort> target, int budget)
+    {
+        var order = new Dictionary<ushort, int>();
+        for (int i = 0; i < target.Count; i++) order.TryAdd(target[i], i);
+        var kept = new HashSet<ushort>();
+        var seen = new HashSet<ushort>();
+        int grants = 0;
+        List<ushort> level = Next(g.Start);
+        while (level.Count > 0)
+        {
+            var next = new List<ushort>();
+            foreach (ushort id in level)
+            {
+                if (kept.Count + 1 > budget + grants + Granted(g, id)) continue;
+                kept.Add(id);
+                grants += Granted(g, id);
+                next.AddRange(Next(id));
+            }
+            level = next;
+        }
+        return kept;
+
+        List<ushort> Next(ushort from) => g.Links.TryGetValue(from, out var links)
+            ? links.Where(n => order.ContainsKey(n) && seen.Add(n)).OrderBy(n => order[n]).ToList()
+            : [];
+    }
 
     static HashSet<ushort> Reached(AtlasGraphView g, IEnumerable<ushort> allocated)
     {

@@ -1,6 +1,6 @@
 # Testing Smart Atlas
 
-## Automated (run 2026-12-08, version 1.3.0)
+## Automated (run 2026-12-08, version 1.4.0)
 
 `dotnet test SmartAtlas.slnx -c Release` (also run by CI): see the counts below. The suites cover:
 
@@ -21,6 +21,9 @@
 - **Saved trees** (`SavedTreesTests`): store text missing or damaged, names by Atlas and time, newest first, distinct
   ids, empty Atlas and the 10-tree limit refused, delete, bad entries dropped, the request and list JSON as the client
   sends and reads them, Load and Paste in the tab state, the saved tree named as the preview's source.
+- **Points** (`PointsTrimTests`): a tree too big for the points keeps the nodes nearest the start, granted points of
+  kept nodes stretch the budget, nothing is cut when the points suffice, no room for one node is refused, the
+  left-out count reaches the client, the Points row and status.
 - **Reset** (`ResetTests`): no nodes plans removing everything, a locked Atlas is still refused, an empty Atlas is a
   no-op, the tab state follows the target Atlas, the preview names it.
 - **Tab layout** (`TabLayoutTests`): `SmartAtlasTab.ui` is UTF-16LE with BOM, every property line is one well-formed
@@ -38,7 +41,7 @@ Results, 2026-12-08:
 
 | Check | Result |
 |---|---|
-| `dotnet test SmartAtlas.slnx -c Release` | 138 passed, 0 failed |
+| `dotnet test SmartAtlas.slnx -c Release` | 144 passed, 0 failed |
 | `dotnet build mods/smartatlas/Server/smartatlas.csproj -c Release` | 0 warnings, 0 errors |
 | `dotnet build mods/smartatlas/Client/SmartAtlas.Client.csproj -c Release` | 0 warnings, 0 errors |
 | `validate_mod.py mods/smartatlas --build` (official `nativemods validate` included) | PASSED, 0 errors, 0 warnings |
@@ -74,7 +77,11 @@ named saves instead of three Save buttons: 1.2.0.
 Saved trees listed (`Atlas 2 · 05:53`, 125 nodes; `Atlas 1 · 05:50`, 138 nodes). The saved-trees hint wrapped over its
 caption; asked for a plain **Save** caption and a reset to an empty tree: 1.3.0.
 
-### 1.3.0: not run yet
+### 1.3.0: not run in game
+
+Superseded by 1.4.0 before a test.
+
+### 1.4.0: not run yet
 
 Everything below is **unverified** until someone runs it in game.
 
@@ -94,4 +101,5 @@ Everything below is **unverified** until someone runs it in game.
 | 12 | `/smartatlas preview 1 <link>` and `/smartatlas apply 1` work without the tab. | not run yet |
 | 13 | Hot reload or disable of Smart Atlas, then of All The Commands, leaves the window working (no errors in the client log). | not run yet |
 | 15 | **Reset Atlas n to empty** previews removing every node with its price; two clicks empty only that Atlas; the respec points or gold go down as previewed. | not run yet |
+| 16 | A tree that needs more points than the character has: the preview says *N node(s) left out* and the status is orange; applying allocates the nodes nearest the start up to the points. | not run yet |
 | 14 | Without the server half enabled, Paste link ends with *The server did not answer…* after 15 s. | not run yet |

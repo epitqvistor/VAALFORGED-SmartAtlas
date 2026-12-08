@@ -22,7 +22,9 @@ public static class PreviewRows
                 : $"{SourceName(link.Source)} · league {(link.League is { Length: > 0 } l ? $"\"{l}\"" : Missing)} · code v{link.EncodingVersion}"),
             ("Destination", $"Atlas {preset + 1}"),
             ("Imported nodes", p is null ? Missing : N(p.Imported)),
-            ("Points", p is null ? Missing : $"{N(p.PointsRequired)} required / {N(p.PointsAvailable)} available"),
+            ("Points", p is null ? Missing
+                : p.SkippedForPoints > 0 ? $"{N(p.PointsRequired)} needed / {N(p.PointsAvailable)} available: {N(p.SkippedForPoints)} node(s) left out"
+                : $"{N(p.PointsRequired)} required / {N(p.PointsAvailable)} available"),
             ("To allocate", p is null ? Missing : N(p.ToAllocate)),
             ("To remove", p is null ? Missing : N(p.ToRemove)),
             ("Respec cost", p is null ? Missing

@@ -22,7 +22,7 @@ public static class SmartAtlasJson
                 q.RespecPointsNeeded, q.RespecHeld, q.GoldNeeded, q.GoldHeld)];
         return new(p.Preset, errors.Length == 0, p.IsNoOp, errors, importedCount, p.ToAllocate.Count, p.ToRemove.Count,
             p.PointsAvailable, p.PointsRequired, [.. p.Unknown], [.. p.Unreachable], q.RespecPointsNeeded, q.GoldNeeded,
-            q.CanPayRespec, q.CanPayGold, q.CoveredByFreeReset, q.Free, validPartAllowed, token);
+            q.CanPayRespec, q.CanPayGold, q.CoveredByFreeReset, q.Free, validPartAllowed, token, p.SkippedForPoints.Count);
     }
 
     public static string Write(PreviewResult r) => Json(w =>
@@ -48,6 +48,7 @@ public static class SmartAtlasJson
         w.WriteBoolean("freeMode", r.FreeMode);
         w.WriteBoolean("validPartAllowed", r.ValidPartAllowed);
         w.WriteString("token", r.Token);
+        w.WriteNumber("skippedForPoints", r.SkippedForPoints);
     });
 
     public static string Write(ApplyResult r) => Json(w =>

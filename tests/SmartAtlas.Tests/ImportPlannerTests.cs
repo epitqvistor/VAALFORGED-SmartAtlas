@@ -94,7 +94,9 @@ public class ImportPlannerTests
         ImportPlan p = Plan(Request([], [A, B, C], points: 4, extraSpent: 2));
         Assert.Equal(5, p.PointsRequired);
         Assert.Equal(4, p.PointsAvailable);
-        Assert.Contains("The tree needs 5 points; 4 are available.", p.Errors);
+        Assert.Empty(p.Errors);
+        Assert.Equal(new ushort[] { A, B }, p.Target);
+        Assert.Equal(new ushort[] { C }, p.SkippedForPoints);
     }
 
     [Fact]
@@ -103,7 +105,7 @@ public class ImportPlannerTests
         // Current tree holds P (+1 point); the target drops it, so only the base points count.
         ImportPlan withoutP = Plan(Request([A, P], [A, B, C], points: 2));
         Assert.Equal(2, withoutP.PointsAvailable);
-        Assert.False(withoutP.CanApply);
+        Assert.Equal(new ushort[] { C }, withoutP.SkippedForPoints);
 
         ImportPlan withP = Plan(Request([], [A, P, B], points: 2));
         Assert.Equal(3, withP.PointsAvailable);

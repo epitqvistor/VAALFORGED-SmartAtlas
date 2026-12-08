@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 - 2026-12-08
+
+- Not enough Atlas points no longer refuses an import: the tree is cut to what the points allow (the character's
+  points, plus what the kept nodes grant, less points spent elsewhere). Nodes are kept nearest the start first, so the
+  kept part stays connected. The preview says how many nodes are left out (Points row and status, in orange); apply
+  confirms as usual. Only when not even one node fits is the import refused. No points are added.
+- Wire: `PreviewResult.skippedForPoints`; `serverHalf.minVersion` is 1.4.0.
+
 ## 1.3.0 - 2026-12-08
 
 - **Reset Atlas n to empty** (next to the target buttons): previews emptying the target Atlas, at the same price as

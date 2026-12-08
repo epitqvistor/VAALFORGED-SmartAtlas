@@ -177,7 +177,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
             {
                 FlowState.Success => Success,
                 FlowState.Error => Error,
-                FlowState.PreviewReady when !flow.CanApply => Warning,
+                FlowState.PreviewReady when !flow.CanApply || flow.Preview is { SkippedForPoints: > 0 } => Warning,
                 _ => Text,
             };
         }

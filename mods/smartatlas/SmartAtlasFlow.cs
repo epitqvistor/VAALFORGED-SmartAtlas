@@ -131,6 +131,8 @@ public sealed class SmartAtlasFlow
         Preview = result;
         State = FlowState.PreviewReady;
         Status = result.IsNoOp && result.CanApply ? $"Atlas {TargetPreset + 1} already matches this tree."
+            : result.CanApply && result.SkippedForPoints > 0
+                ? $"Not enough points: {result.SkippedForPoints} node(s) of the tree will be left out."
             : result.CanApply ? StatusReady
             : result.Errors.FirstOrDefault() ?? "This tree cannot be applied.";
     }

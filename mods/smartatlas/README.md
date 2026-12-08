@@ -43,8 +43,10 @@ the account stash's mod data (`smartatlas.saved`), not in the game install.
 
 Before anything changes, the server checks the tree against its own Atlas (the same rules as clicking the tree by
 hand): every node must exist in this version of the Atlas and not be an icon, every node must connect to the start
-through other imported nodes, the target Atlas must be unlocked (Atlas II and III unlock with the bonus maps), and the
-tree must fit your Atlas points plus the points its nodes grant. A tree that would leave an Atlas empty is refused.
+through other imported nodes, and the target Atlas must be unlocked (Atlas II and III unlock with the bonus maps). A
+tree bigger than your Atlas points (plus the points its nodes grant) is cut to what they allow, nearest the start
+first, and the preview says how many nodes are left out; no points are added. A tree that would leave an Atlas empty
+is refused (except **Reset Atlas n to empty**).
 
 If the only problem is nodes the Atlas does not know or cannot reach, and the server allows it, **Preview valid part
 only** shows the preview without those nodes. You can then apply that preview the same way.
