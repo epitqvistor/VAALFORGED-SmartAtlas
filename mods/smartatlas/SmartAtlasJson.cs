@@ -62,7 +62,10 @@ public static class SmartAtlasJson
                 || !TryString(root, "source", out string? source) || source is null)
                 return false;
             TryString(root, "league", out string? league);
-            request = new PreviewRequest(preset, nodes!, source, league);
+            bool validPart = false;
+            if (TryGet(root, "validPartOnly", out _) && !TryBool(root, "validPartOnly", out validPart))
+                return false;
+            request = new PreviewRequest(preset, nodes!, source, league, validPart);
             return true;
         }
         catch (JsonException) { return false; }

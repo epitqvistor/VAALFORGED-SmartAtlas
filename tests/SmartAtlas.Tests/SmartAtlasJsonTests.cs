@@ -43,6 +43,16 @@ public class SmartAtlasJsonTests
         Assert.Null(r.League);
     }
 
+    [Fact]
+    public void Json_PreviewRequest_ValidPartOnlyIsOptional()
+    {
+        Assert.True(SmartAtlasJson.TryReadPreviewRequest("""{"preset":0,"nodes":[5],"source":"PoeNinja"}""", out PreviewRequest? plain));
+        Assert.False(plain!.ValidPartOnly);
+        Assert.True(SmartAtlasJson.TryReadPreviewRequest("""{"preset":0,"nodes":[5],"source":"PoeNinja","validPartOnly":true}""", out PreviewRequest? part));
+        Assert.True(part!.ValidPartOnly);
+        Assert.False(SmartAtlasJson.TryReadPreviewRequest("""{"preset":0,"nodes":[5],"source":"PoeNinja","validPartOnly":"yes"}""", out _));
+    }
+
     [Theory]
     [InlineData("""{"nodes":[1],"validPartOnly":false,"payment":0,"token":"t"}""")]
     [InlineData("""{"preset":0,"validPartOnly":false,"payment":0,"token":"t"}""")]

@@ -14,7 +14,8 @@ public static class SmartAtlasProtocol
 }
 
 /// <summary>Client → server: check what importing <paramref name="Nodes"/> into preset <paramref name="Preset"/> (0..2) would do.</summary>
-public sealed record PreviewRequest(int Preset, ushort[] Nodes, string Source, string? League);
+/// <paramref name="ValidPartOnly"/> previews applying only the nodes that exist and connect to the start.
+public sealed record PreviewRequest(int Preset, ushort[] Nodes, string Source, string? League, bool ValidPartOnly = false);
 
 /// <summary>Server → client: the preview of one preset. <see cref="Token"/> fingerprints the preset as it was.</summary>
 public sealed record PreviewResult(int Preset, bool CanApply, bool IsNoOp, string[] Errors, int Imported, int ToAllocate,
