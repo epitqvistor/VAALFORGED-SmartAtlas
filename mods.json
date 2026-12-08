@@ -1,5 +1,6 @@
 {
   "version": 1,
   "mods": [
+    { "id": "smartatlas", "name": "Smart Atlas", "description": "Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, previewing every change first, from a Smart Atlas tab in All The Commands.", "author": "Vaalytics", "version": "0.1.0", "compatibleClientVersions": ["0.7.3-beta"], "kind": "feature", "type": "project", "path": "mods/smartatlas", "depends": ["Game"], "leagues": "all", "settings": true }
   ]
 }

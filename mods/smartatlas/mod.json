@@ -1,0 +1,43 @@
+{
+  "id": "smartatlas",
+  "name": "Smart Atlas",
+  "description": "Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, previewing every change first, from a Smart Atlas tab in All The Commands.",
+  "author": "Vaalytics",
+  "version": "0.1.0",
+  "compatibleClientVersions": [
+    "0.7.3-beta"
+  ],
+  "kind": "feature",
+  "depends": [
+    "Game"
+  ],
+  "leagues": "all",
+  "assembly": "smartatlas.dll",
+  "enabled": true,
+  "nativeClient": {
+    "required": false,
+    "sdkVersionRange": ">=1.5.0 <2.0.0",
+    "supportedBuilds": [
+      "3.29.3d",
+      "3.29.3c"
+    ],
+    "assembly": "smartatlas.Client.dll",
+    "payloadDir": "client-assets",
+    "depends": [
+      "all-the-commands"
+    ],
+    "overlays": [],
+    "replaces": [],
+    "rawAccess": false,
+    "customOpcodes": [],
+    "gealBuiltins": [],
+    "customControls": [],
+    "contentRegistries": [],
+    "serverHalf": {
+      "id": "smartatlas",
+      "minVersion": "1.0.0",
+      "supportsGracefulFallback": true,
+      "channelName": "smartatlas"
+    }
+  }
+}

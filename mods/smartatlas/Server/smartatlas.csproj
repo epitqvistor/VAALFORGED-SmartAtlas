@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Project mod. Builds through mods/Directory.Build.props against LocalExile's GameServer.Modding, Gateway, Core and
+       Game module, into smartatlas.dll. The root *.cs files (shared with the client and the tests) are compiled in. -->
+
+</Project>
