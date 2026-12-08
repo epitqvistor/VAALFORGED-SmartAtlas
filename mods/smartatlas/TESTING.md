@@ -1,6 +1,6 @@
 # Testing Smart Atlas
 
-## Automated (run 2026-12-08)
+## Automated (run 2026-12-08, version 1.1.0)
 
 `dotnet test SmartAtlas.slnx -c Release` (also run by CI): see the counts below. The suites cover:
 
@@ -18,11 +18,15 @@
   Atlas 2 requests carry preset 1, stale answers ignored, timeouts, saved-but-unverified is an error, `—` for missing
   preview values.
 - **Chat** (`SmartAtlasChatTests`): parsing and the chat preview text.
+- **Saved trees** (`SavedTreesTests`): store text missing or damaged, names by Atlas and time, newest first, distinct
+  ids, empty Atlas and the 10-tree limit refused, delete, bad entries dropped, the request and list JSON as the client
+  sends and reads them, Load and Paste in the tab state, the saved tree named as the preview's source.
 
 - **Apply decisions** (`ReviewFixTests`): which payment is taken, when the free reset is spent, the next presets
   (Atlas 2 never touches 1 and 3), the price in the preview token, unpayable imports, official link variants.
 
-Not covered by unit tests (needs the game server): the save transaction itself, the read-back, the lock flags and the
+Not covered by unit tests (needs the game server): the account stash read and write of saved trees
+(`Server/SavedTreeService.cs`, which calls the tested store above), the save transaction itself, the read-back, the lock flags and the
 client refresh (`Server/AtlasState.cs`, which calls the tested decisions above). A fixture of the real 3.29 Atlas graph was not added:
 `client.db` stays read-only and untouched.
 
@@ -30,7 +34,7 @@ Results, 2026-12-08:
 
 | Check | Result |
 |---|---|
-| `dotnet test SmartAtlas.slnx -c Release` | 105 passed, 0 failed |
+| `dotnet test SmartAtlas.slnx -c Release` | 119 passed, 0 failed |
 | `dotnet build mods/smartatlas/Server/smartatlas.csproj -c Release` | 0 warnings, 0 errors |
 | `dotnet build mods/smartatlas/Client/SmartAtlas.Client.csproj -c Release` | 0 warnings, 0 errors |
 | `validate_mod.py mods/smartatlas --build` (official `nativemods validate` included) | PASSED, 0 errors, 0 warnings |
@@ -38,20 +42,31 @@ Results, 2026-12-08:
 | `deploy_mod.ps1 -WhatIf` | targets `D:\LocalExile-src\Mods\Binaries\smartatlas` and `Client\Mods\smartatlas`; nothing deployed |
 | All The Commands `feat/external-tabs`: `dotnet test AllTheCommands.slnx -c Release` | client 112 passed, server 136 passed, 0 failed |
 
-## In game: not run yet
+## In game
+
+### 1.0.0 (2026-12-08, run by the user)
+
+The tab appeared in All The Commands, but only the link box and the Atlas buttons showed: labels made in code draw
+nothing in the game, and pasting into the box did not work. 1.1.0 replaces the tab with a `.ui` layout and a
+**Paste link** button.
+
+### 1.1.0: not run yet
 
 Everything below is **unverified** until someone runs it in game.
 
 | # | Check | Result |
 |---|---|---|
-| 1 | With All The Commands 1.3.0+ and Smart Atlas installed, the **Smart Atlas** tab appears after the built-in tabs. | not run yet |
-| 2 | Pasting a link into the box and clicking **Import** (or Enter) gives a preview. (The box is created by code; whether LECE reads its text on 3.29.3d is unverified.) | not run yet |
+| 1 | The **Smart Atlas** tab shows the title, the Import panel (link line, Paste link, Clear, Atlas 1-3, preview rows, apply button, status) and the My saved trees panel. If it shows nothing, the client log says why (the `.ui` overlay is served only for mods built by Waypoint). | not run yet |
+| 2 | Copy a poe.ninja link, click **Paste link**: the link line shows it and a preview follows. | not run yet |
 | 3 | A valid tree into Atlas 1: two clicks apply it; the Atlas window shows the tree; the status says *Atlas 1 successfully configured*. | not run yet |
-| 4 | Atlas 2 import leaves Atlas 1 and 3 unchanged. | not run yet |
+| 4 | With a tree previewed, choosing Atlas 2 previews it there again; applying leaves Atlas 1 and 3 unchanged. | not run yet |
 | 5 | Locked Atlas II/III is refused with *Atlas n is locked.* | not run yet |
 | 6 | Respec points / gold are taken as the preview says; the gold counter updates. | not run yet |
 | 7 | A link with unknown nodes is refused; **Preview valid part only** then apply works when the setting allows it. | not run yet |
 | 8 | Importing the same tree again says it already matches, at no cost. | not run yet |
-| 9 | `/smartatlas preview 1 <link>` and `/smartatlas apply 1` work without the tab. | not run yet |
-| 10 | Hot reload or disable of Smart Atlas, then of All The Commands, leaves the window working (no errors in the client log). | not run yet |
-| 11 | Without the server half enabled, Import ends with *The server did not answer…* after 15 s. | not run yet |
+| 9 | **Save Atlas 1** adds a row (`Atlas 1 · date time`, node count); an empty Atlas is refused with a message. | not run yet |
+| 10 | **Load** on a saved row previews it into the target Atlas; two clicks apply it. | not run yet |
+| 11 | **Delete** shows **Sure?**; the second click removes the row. The list survives a relog and is shared by the account's characters in the league. | not run yet |
+| 12 | `/smartatlas preview 1 <link>` and `/smartatlas apply 1` work without the tab. | not run yet |
+| 13 | Hot reload or disable of Smart Atlas, then of All The Commands, leaves the window working (no errors in the client log). | not run yet |
+| 14 | Without the server half enabled, Paste link ends with *The server did not answer…* after 15 s. | not run yet |

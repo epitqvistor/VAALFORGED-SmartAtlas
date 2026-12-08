@@ -14,6 +14,7 @@ public sealed class SmartAtlasFlow
     public const string StatusNoAnswerPreview = "The server did not answer. Is the Smart Atlas server half enabled?";
     public const string StatusNoAnswerApply = "The server did not answer. Reopen the Atlas to check whether it changed.";
     public const float AnswerTimeoutSeconds = 15f;
+    public const int MaxLinkDisplay = 96;
 
     float _waited;
 
@@ -23,6 +24,17 @@ public sealed class SmartAtlasFlow
     public PreviewResult? Preview { get; private set; }
     public bool ValidPartOnly { get; private set; }
     public string Status { get; private set; } = StatusIdle;
+
+    /// <summary>What the link line shows: the pasted link (shortened) or the saved tree's name.</summary>
+    public string LinkDisplay { get; private set; } = "";
+
+    /// <summary>The saved tree being previewed, or null for a pasted link.</summary>
+    public string? SavedName { get; private set; }
+
+    /// <summary>The player's saved trees as the server last sent them, newest first.</summary>
+    public IReadOnlyList<SavedTree> Saved { get; private set; } = [];
+    public string SavedStatus { get; private set; } = "";
+    public bool SavedOk { get; private set; } = true;
 
     bool Busy => State is FlowState.Importing or FlowState.Applying;
 
@@ -51,6 +63,8 @@ public sealed class SmartAtlasFlow
         TargetPreset = preset;
         Preview = null;
         ValidPartOnly = false;
+        SavedName = null;
+        LinkDisplay = Shorten(text?.Trim() ?? "", MaxLinkDisplay);
         if (!AtlasLinkDecoder.TryDecode(text, out AtlasLink? link, out string? error))
         {
             Link = null;
@@ -62,6 +76,25 @@ public sealed class SmartAtlasFlow
         State = FlowState.Importing;
         Status = StatusImporting;
         return Request(false);
+    }
+
+    /// <summary>Previews one of the player's saved trees into <paramref name="preset"/>, like a pasted link.</summary>
+    public PreviewRequest? BeginImportSaved(SavedTree tree, int preset)
+    {
+        if (!CanImport || preset < 0 || preset >= ImportPlanner.PresetCount) return null;
+        TargetPreset = preset;
+        ValidPartOnly = false;
+        SavedName = tree.Name;
+        LinkDisplay = $"Saved tree \"{tree.Name}\"";
+        Link = new AtlasLink(AtlasLinkSource.Saved, null, 0, tree.Nodes, 0);
+        return Restart();
+    }
+
+    public void OnSavedList(SavedTreeList list)
+    {
+        Saved = list.Trees ?? [];
+        SavedStatus = list.Message ?? "";
+        SavedOk = list.Success;
     }
 
     public PreviewRequest? BeginValidPartPreview()
@@ -105,20 +138,41 @@ public sealed class SmartAtlasFlow
         else Fail(string.IsNullOrWhiteSpace(result.Message) ? "The import failed." : result.Message);
     }
 
-    /// <summary>The preview belongs to one preset: choosing another one drops it.</summary>
-    public void SelectPreset(int preset)
+    /// <summary>The preview belongs to one preset: choosing another one previews the same tree there again (or
+    /// only selects it when there is no tree yet). Returns the request to send, if any.</summary>
+    public PreviewRequest? SelectPreset(int preset)
     {
-        if (Busy || preset < 0 || preset >= ImportPlanner.PresetCount) return;
-        if (preset == TargetPreset && State == FlowState.Idle) return;
+        if (Busy || preset < 0 || preset >= ImportPlanner.PresetCount) return null;
+        if (preset == TargetPreset && State != FlowState.Error && (Link is null || Preview is not null)) return null;
         TargetPreset = preset;
-        Reset();
+        ValidPartOnly = false;
+        if (Link is null)
+        {
+            Reset();
+            return null;
+        }
+        return Restart();
     }
 
     public void Clear()
     {
         if (Busy) return;
         Link = null;
+        SavedName = null;
+        LinkDisplay = "";
         Reset();
+    }
+
+    public static string Shorten(string text, int max) =>
+        text.Length <= max ? text : string.Concat(text.AsSpan(0, max - 3), "...");
+
+    PreviewRequest Restart()
+    {
+        Preview = null;
+        _waited = 0;
+        State = FlowState.Importing;
+        Status = StatusImporting;
+        return Request(false);
     }
 
     void Reset()

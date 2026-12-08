@@ -2,8 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace Vaalytics.Mods.SmartAtlas;
 
-/// <summary>Where an Atlas tree link came from.</summary>
-public enum AtlasLinkSource { PoeNinja, Official, PoePlanner, BareCode }
+/// <summary>Where an Atlas tree link came from. <see cref="Saved"/> is one of the player's saved trees (never decoded).</summary>
+public enum AtlasLinkSource { PoeNinja, Official, PoePlanner, BareCode, Saved }
 
 /// <summary>A decoded Atlas tree link. <see cref="Nodes"/> are PassiveSkillGraphIds, distinct, in link order (the start
 /// node included when the link has it). <see cref="ExtraSectionCount"/> is the number of mastery selections.</summary>

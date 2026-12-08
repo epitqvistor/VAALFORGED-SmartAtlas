@@ -13,7 +13,8 @@ namespace Vaalytics.Mods.SmartAtlas;
 /// </summary>
 internal sealed class SmartAtlasBridge(
     Func<Player, PreviewRequest, Task<PreviewResult>> onPreview,
-    Func<Player, ApplyRequest, Task<ApplyResult>> onApply)
+    Func<Player, ApplyRequest, Task<ApplyResult>> onApply,
+    Func<Player, SavedTreeRequest, SavedTreeList> onSaved)
 {
     const string SystemChannel = "__host";
     const string ClientHandshakeType = "ClientHandshake";
@@ -54,6 +55,13 @@ internal sealed class SmartAtlasBridge(
                 ? await onApply(player, apply!).ConfigureAwait(false)
                 : new ApplyResult(-1, false, false, "The request was damaged; nothing was changed.", 0, 0);
             await SendAsync(player, SmartAtlasProtocol.ApplyResultType, SmartAtlasJson.Write(result)).ConfigureAwait(false);
+        }
+        else if (type == SmartAtlasProtocol.SavedTreeRequestType)
+        {
+            SavedTreeList list = SmartAtlasJson.TryReadSavedTreeRequest(json, out SavedTreeRequest? saved)
+                ? onSaved(player, saved!)
+                : new SavedTreeList(false, "The request was damaged; nothing was changed.", []);
+            await SendAsync(player, SmartAtlasProtocol.SavedTreeListType, SmartAtlasJson.Write(list)).ConfigureAwait(false);
         }
         return true;
     }

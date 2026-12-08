@@ -8,11 +8,13 @@ public static class PreviewRows
     public const string Missing = "—";
     const int MaxIdsShown = 12;
 
-    public static IReadOnlyList<(string Label, string Value)> Build(AtlasLink? link, PreviewResult? p, int preset)
+    public static IReadOnlyList<(string Label, string Value)> Build(AtlasLink? link, PreviewResult? p, int preset,
+        string? savedName = null)
     {
         var rows = new List<(string, string)>
         {
             ("Source", link is null ? Missing
+                : link.Source == AtlasLinkSource.Saved ? $"saved tree \"{savedName}\""
                 : $"{SourceName(link.Source)} · league {(link.League is { Length: > 0 } l ? $"\"{l}\"" : Missing)} · code v{link.EncodingVersion}"),
             ("Destination", $"Atlas {preset + 1}"),
             ("Imported nodes", p is null ? Missing : N(p.Imported)),
@@ -50,6 +52,7 @@ public static class PreviewRows
         AtlasLinkSource.PoeNinja => "poe.ninja",
         AtlasLinkSource.Official => "pathofexile.com",
         AtlasLinkSource.PoePlanner => "poeplanner.com",
+        AtlasLinkSource.Saved => "saved tree",
         _ => "tree code",
     };
 }

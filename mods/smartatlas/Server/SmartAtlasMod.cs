@@ -33,7 +33,8 @@ public sealed class SmartAtlasMod : IMod, IDisposable
         AtlasState.ResetCache();
         _bridge = new SmartAtlasBridge(
             (p, r) => Task.FromResult(Preview(p, r)),
-            (p, r) => ApplyOnce(p, r));
+            (p, r) => ApplyOnce(p, r),
+            SavedTrees);
 
         _handles.Add(GameEvents.Packet(InstanceRulesets.ActionId).Add(owner, (p, m) => _bridge?.HandleAsync(p, m) ?? Task.FromResult(false)));
         _handles.Add(GameEvents.PlayerLeaving.Add(owner, (p, _) => { _players.Remove(p); return Task.CompletedTask; }));
@@ -63,6 +64,16 @@ public sealed class SmartAtlasMod : IMod, IDisposable
         state.LastPreview = request;
         state.LastToken = result.Token;
         return result;
+    }
+
+    SavedTreeList SavedTrees(Player player, SavedTreeRequest request)
+    {
+        try { return SavedTreeService.Handle(player, request); }
+        catch (Exception ex)
+        {
+            _log($"saved trees failed: {ex.GetType().Name}: {ex.Message}");
+            return new SavedTreeList(false, "The saved trees could not be read or changed.", []);
+        }
     }
 
     /// <summary>One apply at a time per player: a second click while one runs is refused, never queued.</summary>

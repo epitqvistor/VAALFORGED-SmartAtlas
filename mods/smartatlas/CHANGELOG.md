@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 - 2026-12-08
+
+- The tab is now a `.ui` layout (`client-assets/Metadata/UI/Mods/smartatlas/SmartAtlasTab.ui`, declared in
+  `nativeClient.overlays`) in the All The Commands style: an Import panel and a My saved trees panel. In 1.0.0 the tab
+  built its labels in code, and the game draws such labels without a font, so only the box and the Atlas buttons showed.
+- **Paste link** reads the link from the clipboard and previews it at once. The text box is gone: pasting into it did
+  not work in game.
+- **My saved trees**: **Save Atlas 1/2/3** keeps a copy of that Atlas as it is now (up to 10, named by Atlas and time),
+  per account and league, on the server (account stash module data `smartatlas.saved`). **Load** previews a saved
+  tree into the target Atlas through the same preview, price and two-click confirmation as a link; **Delete** asks
+  "Sure?" first.
+- Choosing another target Atlas previews the same tree there again instead of dropping it.
+- Wire: `SavedTreeRequest` / `SavedTreeList` on the `smartatlas` channel; `serverHalf.minVersion` is 1.1.0.
+
 ## 1.0.0 - 2026-12-08
 
 - Smart Atlas tab inside All The Commands (needs All The Commands 1.3.0 or later): paste a poe.ninja Atlas tree link, pick Atlas 1, 2 or 3, read the preview, then confirm IMPORT AND APPLY ATLAS (two clicks).

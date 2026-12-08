@@ -53,7 +53,7 @@ internal static class AtlasState
 
     public static void ResetCache() => _goldPerNode = null;
 
-    static IReadOnlyList<ushort> Current(Player player, int preset) =>
+    internal static IReadOnlyList<ushort> Current(Player player, int preset) =>
         preset >= 0 && preset < player.Character.AtlasPassives.Length ? player.Character.AtlasPassives[preset] : [];
 
     static PlanRequest Request(Player player, int preset, IReadOnlyList<ushort> nodes, bool validPartOnly, SmartAtlasSettings s)

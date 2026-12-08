@@ -1,7 +1,7 @@
 # Smart Atlas
 
-Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, previewing every change first, from a Smart
-Atlas tab in [All The Commands](https://github.com/epitqvistor/AllTheCommands).
+Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own
+trees, previewing every change first, from a Smart Atlas tab in [All The Commands](https://github.com/epitqvistor/AllTheCommands).
 
 Works with LocalExile 0.7.3-beta and LECE 1.5.0 (game 3.29.3c/d). The tab needs All The Commands **1.3.0 or later**
 (the version that accepts tabs from other mods). Without it, the chat commands below still work.
@@ -10,17 +10,30 @@ Works with LocalExile 0.7.3-beta and LECE 1.5.0 (game 3.29.3c/d). The tab needs 
 
 1. On [poe.ninja](https://poe.ninja/poe1/atlas-trees), open an Atlas tree and copy the page's address.
 2. Open All The Commands (F8 or the **Commands** button) and choose the **Smart Atlas** tab.
-3. Paste the link into the box, choose **Atlas 1**, **Atlas 2** or **Atlas 3**, then click **Import** (or press Enter).
-4. Read the preview: the source and league, the target Atlas, how many nodes are imported, allocated and removed, the
+3. Choose the target: **Atlas 1**, **Atlas 2** or **Atlas 3** (the chosen one is framed in gold).
+4. Click **Paste link**. The tab reads the link from the clipboard and previews it at once.
+5. Read the preview: the source and league, the target Atlas, how many nodes are imported, allocated and removed, the
    points the tree needs against those you have, what removing nodes costs, and any problems. A value the link or the
    server did not give is shown as `—`.
-5. Click **IMPORT AND APPLY ATLAS**, then **CONFIRM: APPLY TO ATLAS n** to apply. Any other click cancels the
-   confirmation. Only the chosen Atlas changes; the other two are never touched.
+6. Click **Import and apply to Atlas n**, then click it again (**Click again to apply to Atlas n**) to apply. Any other
+   click cancels the confirmation. Only the chosen Atlas changes; the other two are never touched.
 
-**Clear** empties the box and the preview. Choosing another Atlas drops the preview, because a preview belongs to one
-Atlas. The status line under the buttons (and the All The Commands footer) says what is happening: *Waiting for an
-Atlas URL*, *Reading and validating the imported tree*, *The tree is valid and ready to apply*, *Configuring Atlas n*,
-*Atlas n successfully configured*, or the error.
+**Clear** empties the link and the preview. Choosing another Atlas previews the same tree there again. The status line
+(and the All The Commands footer) says what is happening: *Waiting for an Atlas URL*, *Reading and validating the
+imported tree*, *The tree is valid and ready to apply*, *Configuring Atlas n*, *Atlas n successfully configured*, or the
+error.
+
+### My saved trees
+
+The right panel keeps copies of your own trees, so you can switch between them without a link:
+
+- **Save Atlas 1/2/3** saves that Atlas as it is now, named like `Atlas 2 · 2026-12-08 14:05`. Up to 10 trees.
+- **Load** previews a saved tree into the target Atlas. Applying it is the same as a link: same checks, same price,
+  same two clicks.
+- **Delete** turns into **Sure?**; click it again to delete.
+
+Saved trees belong to your account in the current league (all its characters see them). They are kept by the server in
+the account stash's mod data (`smartatlas.saved`), not in the game install.
 
 ### What the server checks
 
@@ -83,8 +96,9 @@ See [docs/IMPORTER.md](../../docs/IMPORTER.md) for the format.
 - The server runs the 3.29 Atlas. A tree from a later league may name nodes this Atlas does not have; they are listed
   as unknown, never swapped for other nodes.
 - Masteries in a link are not part of the 3.29 Atlas and are never applied (the preview notes them).
-- The tab needs All The Commands 1.3.0+. The tab, the apply flow in game, and hot reload have **not been tested in
-  game yet**: see [TESTING.md](TESTING.md).
+- The tab needs All The Commands 1.3.0+. Its `.ui` layout is served only to mods Waypoint has built (they are in its
+  ledger); a mod copied by hand shows no layout. The 1.1.0 tab, saved trees, the apply flow in game, and hot reload have
+  **not been tested in game yet**: see [TESTING.md](TESTING.md).
 
 ## License
 

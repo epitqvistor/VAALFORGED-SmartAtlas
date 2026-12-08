@@ -20,12 +20,15 @@ public sealed class SmartAtlasClientMod : IClientMod
         _flow = new SmartAtlasFlow();
         _tab = new SmartAtlasTab(context, _flow,
             request => context.Net.Send(request, SmartAtlasProtocol.PreviewRequestType),
-            request => context.Net.Send(request, SmartAtlasProtocol.ApplyRequestType));
+            request => context.Net.Send(request, SmartAtlasProtocol.ApplyRequestType),
+            request => context.Net.Send(request, SmartAtlasProtocol.SavedTreeRequestType));
 
         _subscriptions.Add(context.Net.On<PreviewResult>(r => OnGameThread(() => { _flow?.OnPreview(r); _tab?.Refresh(); }),
             SmartAtlasProtocol.PreviewResultType));
         _subscriptions.Add(context.Net.On<ApplyResult>(r => OnGameThread(() => { _flow?.OnApply(r); _tab?.Refresh(); }),
             SmartAtlasProtocol.ApplyResultType));
+        _subscriptions.Add(context.Net.On<SavedTreeList>(r => OnGameThread(() => { _flow?.OnSavedList(r); _tab?.Refresh(); }),
+            SmartAtlasProtocol.SavedTreeListType));
 
         SmartAtlasTab tab = _tab;
         bool registered = AtcTabs.Register(SmartAtlasProtocol.ModId, ("Smart Atlas", tab.Build, tab.Shown, tab.Frame, tab.Closed));

@@ -132,16 +132,27 @@ public class SmartAtlasFlowTests
     }
 
     [Fact]
-    public void Flow_SelectOtherPreset_ResetsPreview()
+    public void Flow_SelectOtherPreset_PreviewsTheSameTreeAgain()
     {
         var f = new SmartAtlasFlow();
         f.BeginImport(Link, 0);
         f.OnPreview(Ready(0));
-        f.SelectPreset(2);
-        Assert.Equal(FlowState.Idle, f.State);
+        PreviewRequest? again = f.SelectPreset(2);
+        Assert.NotNull(again);
+        Assert.Equal(2, again!.Preset);
+        Assert.Equal(FlowState.Importing, f.State);
         Assert.Null(f.Preview);
         Assert.Equal(2, f.TargetPreset);
         Assert.False(f.CanApply);
+    }
+
+    [Fact]
+    public void Flow_SelectPreset_WithoutATree_JustSelects()
+    {
+        var f = new SmartAtlasFlow();
+        Assert.Null(f.SelectPreset(1));
+        Assert.Equal(FlowState.Idle, f.State);
+        Assert.Equal(1, f.TargetPreset);
     }
 
     [Fact]

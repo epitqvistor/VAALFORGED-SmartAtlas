@@ -1,15 +1,16 @@
+using System.Globalization;
 using LocalExile.Client.Sdk;
 using LocalExile.Client.Sdk.Engine;
 
 namespace Vaalytics.Mods.SmartAtlas.Client;
 
 /// <summary>
-/// The "Smart Atlas" tab inside All The Commands. Controls are created by code (a code-created TextBox is the base
-/// TextBox class, whose Text LECE reads and writes without raw access). The state lives in <see cref="SmartAtlasFlow"/>;
-/// this class only draws it and forwards clicks. Colours are All The Commands' Theme values.
+/// The "Smart Atlas" tab inside All The Commands. The layout is <see cref="SmartAtlasProtocol.TabUiPath"/> (a Label made
+/// in code has no font and draws nothing); this class finds its controls, sets their text and forwards clicks. The
+/// link comes from the clipboard (Paste link), never from a TextBox. The state lives in <see cref="SmartAtlasFlow"/>.
 /// </summary>
 internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow, Action<PreviewRequest> sendPreview,
-    Action<ApplyRequest> sendApply)
+    Action<ApplyRequest> sendApply, Action<SavedTreeRequest> sendSaved)
 {
     // AllTheCommands Theme (src/Client/Ui/Theme.cs).
     const string Gold = "rgb(210, 176, 116)";
@@ -19,78 +20,83 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     const string Success = "rgb(150, 196, 120)";
     const string Warning = "rgb(222, 170, 84)";
     const string Error = "rgb(214, 96, 78)";
+    const string ButtonText = "rgb(206, 190, 160)";
+    const string LinkHint = "Copy a link, then press Paste link.";
+    const int RowCount = 10;
 
-    const float Left = 16f, ValueX = 200f, RowGap = 26f;
+    sealed record Btn(IButton? Button, ILabel? Caption, IUiControl? Highlight);
+    sealed record SavedRow(IUiControl? Frame, ILabel? Name, ILabel? Info, Btn Load, Btn Delete);
 
-    IUiControl? _page;
-    ITextBox? _url;
-    ILabel? _hint, _status;
-    IButton? _import, _clear, _apply, _validPart, _payment;
-    readonly IButton?[] _presets = new IButton?[3];
-    readonly List<(ILabel Label, ILabel Value)> _rows = [];
+    IUiWindow? _layout;
+    ILabel? _link, _status, _statusDetail, _savedStatus, _savedEmpty;
+    Btn? _paste, _clear, _apply, _validPart, _payment;
+    readonly Btn?[] _targets = new Btn?[ImportPlanner.PresetCount];
+    readonly Btn?[] _saves = new Btn?[ImportPlanner.PresetCount];
+    readonly List<(ILabel? Label, ILabel? Value)> _rows = [];
+    readonly List<SavedRow> _saved = [];
     PaymentKind _pay = PaymentKind.RespecPoints;
     bool _armed;
+    string? _armedDelete;
     string _lastStatus = "";
 
     public void Build(IUiControl page)
     {
-        _page = page;
-        IUiService ui = context.Game.Ui;
-        Label(ui, "SMART ATLAS", Left, 12f, 400f, Gold);
-        Label(ui, "Import and automatically configure your Atlas Tree.", Left, 40f, 900f, TextMuted);
+        _layout = LoadLayout(page);
+        if (_layout is not { } l) return;
 
-        _url = (ITextBox)ui.CreateControl(page, UiControlKind.TextBox, "sa_url");
-        _url.SetPosition(Left, 76f);
-        _url.SetSize(880f, 30f);
-        _url.MaxLength = 4096;
-        _url.Submitted += _ => OnImport();
-        _hint = Label(ui, "Paste your PoE Ninja Atlas URL here...", Left, 110f, 880f, TextFaint);
+        _link = l.Find<ILabel>("link_value");
+        _status = l.Find<ILabel>("status_value");
+        _statusDetail = l.Find<ILabel>("status_detail");
+        _savedStatus = l.Find<ILabel>("saved_status");
+        _savedEmpty = l.Find<ILabel>("saved_empty");
 
-        _clear = Button(ui, "Clear", 912f, 76f, 100f, OnClear);
-        _import = Button(ui, "Import", 1024f, 76f, 120f, OnImport);
-
-        Label(ui, "Target:", Left, 146f, 80f, TextMuted);
-        for (int i = 0; i < _presets.Length; i++)
+        _paste = Wire(l, "paste", OnPaste);
+        _clear = Wire(l, "clear", OnClear);
+        _apply = Wire(l, "apply", OnApply);
+        _validPart = Wire(l, "valid_part", OnValidPart);
+        _payment = Wire(l, "payment", OnPayment);
+        for (int i = 0; i < ImportPlanner.PresetCount; i++)
         {
             int preset = i;
-            _presets[i] = Button(ui, $"Atlas {i + 1}", 100f + i * 124f, 140f, 112f, () => OnPreset(preset));
+            _targets[i] = Wire(l, $"target_{i + 1}", () => OnTarget(preset));
+            _saves[i] = Wire(l, $"save_{i + 1}", () => OnSave(preset));
         }
-
-        Label(ui, "Preview", Left, 192f, 200f, Gold);
-        float y = 222f;
-        foreach ((string label, _) in PreviewRows.Build(null, null, 0).Append(("Note", "")))
+        for (int i = 0; i < RowCount; i++)
+            _rows.Add((l.Find<ILabel>($"row_{i}_label"), l.Find<ILabel>($"row_{i}_value")));
+        for (int i = 0; i < RowCount; i++)
         {
-            _rows.Add((Label(ui, label, Left, y, ValueX - Left - 8f, TextMuted), Label(ui, PreviewRows.Missing, ValueX, y, 1180f, Text)));
-            y += RowGap;
+            int row = i;
+            _saved.Add(new SavedRow(l.Find<IUiControl>($"saved_{i}_row"), l.Find<ILabel>($"saved_{i}_name"),
+                l.Find<ILabel>($"saved_{i}_info"), Wire(l, $"saved_{i}_load", () => OnLoad(row)),
+                Wire(l, $"saved_{i}_delete", () => OnDelete(row))));
         }
-
-        _payment = Button(ui, "", Left, y + 12f, 300f, OnPayment);
-        _apply = Button(ui, "IMPORT AND APPLY ATLAS", Left, y + 56f, 320f, OnApply);
-        _validPart = Button(ui, "Preview valid part only", 352f, y + 56f, 260f, OnValidPart);
-        _status = Label(ui, "", Left, y + 100f, 1300f, TextMuted);
         Refresh();
     }
 
-    public void Shown() => Refresh();
+    public void Shown()
+    {
+        sendSaved(new SavedTreeRequest(SavedTreeAction.List));
+        Refresh();
+    }
 
     public void Frame(float deltaSeconds)
     {
         FlowState before = flow.State;
         flow.Tick(deltaSeconds);
-        if (_hint is not null && _url is not null)
-            _hint.Visible = string.IsNullOrEmpty(_url.Text);
         if (flow.State != before) Refresh();
     }
 
     public void Closed()
     {
-        _page = null;
-        _url = null;
-        _hint = _status = null;
-        _import = _clear = _apply = _validPart = _payment = null;
-        Array.Clear(_presets);
+        _layout = null;
+        _link = _status = _statusDetail = _savedStatus = _savedEmpty = null;
+        _paste = _clear = _apply = _validPart = _payment = null;
+        Array.Clear(_targets);
+        Array.Clear(_saves);
         _rows.Clear();
+        _saved.Clear();
         _armed = false;
+        _armedDelete = null;
     }
 
     /// <summary>Redraws everything from the flow; safe to call while the window is closed.</summary>
@@ -101,88 +107,131 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
             _lastStatus = flow.Status;
             AtcTabs.Status($"Smart Atlas: {flow.Status}");
         }
-        if (_page is null) return;
+        if (_layout is null) return;
 
         if (!flow.CanApply) _armed = false;
-        if (_import is not null) _import.Enabled = flow.CanImport;
-        if (_clear is not null) _clear.Enabled = flow.CanImport;
-        for (int i = 0; i < _presets.Length; i++)
-            if (_presets[i] is { } b)
-            {
-                b.Text = i == flow.TargetPreset ? $"> Atlas {i + 1} <" : $"Atlas {i + 1}";
-                b.Enabled = flow.CanImport;
-            }
+        int target = flow.TargetPreset;
 
-        var rows = PreviewRows.Build(flow.Link, flow.Preview, flow.TargetPreset);
+        if (_link is not null)
+        {
+            bool has = flow.LinkDisplay.Length > 0;
+            _link.Text = has ? flow.LinkDisplay : LinkHint;
+            _link.ForegroundColor = has ? Text : TextFaint;
+        }
+        Set(_paste, flow.CanImport);
+        Set(_clear, flow.CanImport && (flow.Link is not null || flow.State != FlowState.Idle));
+        for (int i = 0; i < _targets.Length; i++)
+        {
+            Set(_targets[i], flow.CanImport);
+            if (_targets[i]?.Highlight is { } h) h.Visible = i == target;
+            if (_targets[i]?.Caption is { } c) c.ForegroundColor = i == target ? Gold : ButtonText;
+        }
+
+        var rows = PreviewRows.Build(flow.Link, flow.Preview, target, flow.SavedName);
         for (int i = 0; i < _rows.Count; i++)
         {
             bool has = i < rows.Count;
-            _rows[i].Label.Visible = _rows[i].Value.Visible = has;
-            if (!has) continue;
-            _rows[i].Label.Text = rows[i].Label;
-            _rows[i].Value.Text = rows[i].Value;
+            if (_rows[i].Label is { } label) { label.Visible = has; if (has) label.Text = rows[i].Label; }
+            if (_rows[i].Value is { } value)
+            {
+                value.Visible = has;
+                if (!has) continue;
+                value.Text = rows[i].Value;
+                value.ForegroundColor = rows[i].Label is "Problems" or "Note" && rows[i].Value != PreviewRows.Missing ? Warning : Text;
+            }
         }
 
         bool paid = flow.Preview is { FreeMode: false, FreeReset: false, RespecPointsNeeded: > 0 };
         if (flow.Preview is { CanPayRespec: false, CanPayGold: true } && _pay == PaymentKind.RespecPoints)
             _pay = PaymentKind.Gold;
-        if (_payment is not null)
-        {
-            _payment.Visible = paid && flow.State == FlowState.PreviewReady;
-            _payment.Text = _pay == PaymentKind.Gold ? "Pay with: gold" : "Pay with: respec points";
-        }
-        if (_apply is not null)
-        {
-            _apply.Enabled = flow.CanApply;
-            _apply.Text = _armed ? $"CONFIRM: APPLY TO ATLAS {flow.TargetPreset + 1}" : "IMPORT AND APPLY ATLAS";
-        }
-        if (_validPart is not null) _validPart.Visible = flow.CanApplyValidPart;
+        Show(_payment, paid && flow.State == FlowState.PreviewReady);
+        Caption(_payment, _pay == PaymentKind.Gold
+            ? $"Pay with: gold ({N(flow.Preview?.GoldNeeded ?? 0)})"
+            : $"Pay with: respec points ({N(flow.Preview?.RespecPointsNeeded ?? 0)})");
+        Show(_validPart, flow.CanApplyValidPart);
+        Set(_apply, flow.CanApply);
+        Caption(_apply, _armed ? $"Click again to apply to Atlas {target + 1}" : $"Import and apply to Atlas {target + 1}");
+        if (_apply?.Caption is { } applyCaption) applyCaption.ForegroundColor = _armed ? Warning : flow.CanApply ? Gold : TextFaint;
+
         if (_status is not null)
         {
-            _status.Text = $"Status: {flow.Status}";
+            _status.Text = flow.Status;
             _status.ForegroundColor = flow.State switch
             {
                 FlowState.Success => Success,
                 FlowState.Error => Error,
                 FlowState.PreviewReady when !flow.CanApply => Warning,
-                _ => TextMuted,
+                _ => Text,
             };
         }
+        if (_statusDetail is not null)
+            _statusDetail.Text = _armed ? $"This replaces the tree in Atlas {target + 1}. Click the button again to confirm."
+                : flow.State == FlowState.PreviewReady && flow.CanApply ? "Check the preview, then press the button below it."
+                : flow.State == FlowState.Idle && flow.Link is null ? "Paste a link, or Load one of your saved trees."
+                : "";
+
+        RefreshSaved();
     }
 
-    void OnImport()
+    void RefreshSaved()
     {
-        _armed = false;
-        if (flow.BeginImport(_url?.Text, flow.TargetPreset) is { } request) sendPreview(request);
+        IReadOnlyList<SavedTree> trees = flow.Saved;
+        if (_savedStatus is not null)
+        {
+            _savedStatus.Text = flow.SavedStatus;
+            _savedStatus.ForegroundColor = flow.SavedOk ? Success : Error;
+        }
+        if (_savedEmpty is not null) _savedEmpty.Visible = trees.Count == 0;
+        for (int i = 0; i < _saved.Count; i++)
+        {
+            SavedRow row = _saved[i];
+            bool has = i < trees.Count;
+            if (row.Frame is { } frame) frame.Visible = has;
+            if (!has) continue;
+            SavedTree t = trees[i];
+            if (row.Name is { } name) name.Text = t.Name;
+            if (row.Info is { } info) info.Text = $"from Atlas {t.Preset + 1} · {N(t.Nodes.Length)} nodes";
+            Set(row.Load, flow.CanImport);
+            bool armed = _armedDelete == t.Id;
+            Caption(row.Delete, armed ? "Sure?" : "Delete");
+            if (row.Delete.Caption is { } c) c.ForegroundColor = armed ? Warning : ButtonText;
+        }
+        for (int i = 0; i < _saves.Length; i++) Set(_saves[i], trees.Count < SavedTreeStore.MaxTrees);
+    }
+
+    void OnPaste()
+    {
+        Disarm();
+        string? text = context.Game.Clipboard.GetText();
+        if (flow.BeginImport(text, flow.TargetPreset) is { } request) sendPreview(request);
         Refresh();
     }
 
     void OnClear()
     {
         if (!flow.CanImport) return;
-        if (_url is not null) _url.Text = "";
-        _armed = false;
+        Disarm();
         flow.Clear();
         Refresh();
     }
 
-    void OnPreset(int preset)
+    void OnTarget(int preset)
     {
-        _armed = false;
-        flow.SelectPreset(preset);
+        Disarm();
+        if (flow.SelectPreset(preset) is { } request) sendPreview(request);
         Refresh();
     }
 
     void OnPayment()
     {
-        _armed = false;
+        Disarm();
         _pay = _pay == PaymentKind.Gold ? PaymentKind.RespecPoints : PaymentKind.Gold;
         Refresh();
     }
 
     void OnValidPart()
     {
-        _armed = false;
+        Disarm();
         if (flow.BeginValidPartPreview() is { } request) sendPreview(request);
         Refresh();
     }
@@ -190,6 +239,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     /// <summary>Two clicks: the first arms the button and names the preset, the second sends the request.</summary>
     void OnApply()
     {
+        _armedDelete = null;
         if (!flow.CanApply) return;
         if (!_armed)
         {
@@ -202,25 +252,90 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         Refresh();
     }
 
-    ILabel Label(IUiService ui, string text, float x, float y, float width, string colour)
+    void OnSave(int preset)
     {
-        ILabel label = ui.CreateLabel(_page!, text);
-        label.SetPosition(x, y);
-        label.SetSize(width, 24f);
-        label.ForegroundColor = colour;
-        return label;
+        Disarm();
+        sendSaved(new SavedTreeRequest(SavedTreeAction.Save, preset));
+        Refresh();
     }
 
-    IButton Button(IUiService ui, string text, float x, float y, float width, Action onClick)
+    void OnLoad(int row)
     {
-        IButton button = ui.CreateButton(_page!, text);
-        button.SetPosition(x, y);
-        button.SetSize(width, 30f);
-        button.Clicked += () =>
-        {
-            try { onClick(); }
-            catch (Exception ex) { context.Logger.Warn($"Smart Atlas: {text} failed: {ex.Message}"); }
-        };
-        return button;
+        Disarm();
+        if (row < flow.Saved.Count && flow.BeginImportSaved(flow.Saved[row], flow.TargetPreset) is { } request)
+            sendPreview(request);
+        Refresh();
     }
+
+    /// <summary>Two clicks: "Delete" becomes "Sure?", and only the second click deletes.</summary>
+    void OnDelete(int row)
+    {
+        _armed = false;
+        if (row >= flow.Saved.Count) return;
+        string id = flow.Saved[row].Id;
+        if (_armedDelete != id)
+        {
+            _armedDelete = id;
+            Refresh();
+            return;
+        }
+        _armedDelete = null;
+        sendSaved(new SavedTreeRequest(SavedTreeAction.Delete, 0, id));
+        Refresh();
+    }
+
+    void Disarm()
+    {
+        _armed = false;
+        _armedDelete = null;
+    }
+
+    IUiWindow? LoadLayout(IUiControl page)
+    {
+        IUiService ui = context.Game.Ui;
+        string path = SmartAtlasProtocol.TabUiPath;
+        IUiWindow direct = ui.CreateWindowInto(page, path, "sa_tab");
+        if (direct.NativeHandle != nint.Zero) return direct;
+        context.Logger.Warn($"Loading {path} into the tab page failed; retrying inside a plain frame.");
+        IUiControl host = ui.CreateFrame(page, "sa_tab_host");
+        host.SetPosition(0f, 0f);
+        host.SetSize(1424f, 820f);
+        IUiWindow hosted = ui.CreateWindowInto(host, path, "sa_tab_hosted");
+        if (hosted.NativeHandle != nint.Zero) return hosted;
+        host.Visible = false;
+        context.Logger.Error($"The game could not load {path}; see nativemods-shim.log. /smartatlas still works in chat.");
+        AtcTabs.Status("Smart Atlas: the tab layout did not load; use /smartatlas in chat.");
+        return null;
+    }
+
+    Btn Wire(IUiWindow layout, string name, Action onClick)
+    {
+        IButton? button = layout.Find<IButton>($"{name}_button");
+        if (button is not null)
+            button.Clicked += () =>
+            {
+                try { onClick(); }
+                catch (Exception ex) { context.Logger.Warn($"Smart Atlas: {name} failed: {ex.Message}"); }
+            };
+        else context.Logger.Warn($"Smart Atlas: {name}_button is missing from {SmartAtlasProtocol.TabUiPath}.");
+        return new Btn(button, layout.Find<ILabel>($"{name}_label"), layout.Find<IUiControl>($"{name}_highlight"));
+    }
+
+    static void Set(Btn? b, bool enabled)
+    {
+        if (b?.Button is { } button) button.Enabled = enabled;
+        if (b?.Caption is { } caption) caption.ForegroundColor = enabled ? ButtonText : TextFaint;
+    }
+
+    static void Show(Btn? b, bool visible)
+    {
+        if (b?.Button is { } button) button.Visible = visible;
+    }
+
+    static void Caption(Btn? b, string text)
+    {
+        if (b?.Caption is { } caption && caption.Text != text) caption.Text = text;
+    }
+
+    static string N(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 }

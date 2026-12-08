@@ -60,6 +60,33 @@ public static class SmartAtlasJson
         w.WriteNumber("removed", r.Removed);
     });
 
+    public static string Write(SavedTreeList r) => Json(w =>
+    {
+        w.WriteBoolean("success", r.Success);
+        w.WriteString("message", r.Message);
+        w.WriteStartArray("trees");
+        foreach (SavedTree t in r.Trees) SavedTreeStore.Write(w, t);
+        w.WriteEndArray();
+    });
+
+    public static bool TryReadSavedTreeRequest(string json, out SavedTreeRequest? request)
+    {
+        request = null;
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json);
+            JsonElement root = doc.RootElement;
+            if (!TryInt(root, "action", out int action) || !Enum.IsDefined(typeof(SavedTreeAction), action)) return false;
+            int preset = 0;
+            if (TryGet(root, "preset", out _) && !TryInt(root, "preset", out preset)) return false;
+            string? id = null;
+            if (TryGet(root, "id", out _) && !TryString(root, "id", out id)) return false;
+            request = new SavedTreeRequest((SavedTreeAction)action, preset, id);
+            return true;
+        }
+        catch (JsonException) { return false; }
+    }
+
     public static bool TryReadPreviewRequest(string json, out PreviewRequest? request)
     {
         request = null;
