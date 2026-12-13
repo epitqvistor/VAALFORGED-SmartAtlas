@@ -13,14 +13,14 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     Action<ApplyRequest> sendApply, Action<SavedTreeRequest> sendSaved)
 {
     // AllTheCommands Theme (src/Client/Ui/Theme.cs).
-    const string Gold = "rgb(210, 176, 116)";
-    const string Text = "rgb(214, 206, 190)";
-    const string TextMuted = "rgb(150, 140, 122)";
-    const string TextFaint = "rgb(112, 104, 92)";
-    const string Success = "rgb(150, 196, 120)";
-    const string Warning = "rgb(222, 170, 84)";
-    const string Error = "rgb(214, 96, 78)";
-    const string ButtonText = "rgb(206, 190, 160)";
+    const string Gold = "rgb(226, 190, 126)";
+    const string Text = "rgb(232, 225, 210)";
+    const string TextMuted = "rgb(182, 171, 150)";
+    const string TextFaint = "rgb(152, 143, 126)";
+    const string Success = "rgb(164, 212, 130)";
+    const string Warning = "rgb(236, 188, 104)";
+    const string Error = "rgb(236, 112, 92)";
+    const string ButtonText = "rgb(230, 216, 186)";
     const string LinkHint = "Copy a link, then press Paste link.";
     const int RowCount = 10;
 
@@ -327,13 +327,14 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     IUiWindow? LoadLayout(IUiControl page)
     {
         IUiService ui = context.Game.Ui;
-        string path = SmartAtlasProtocol.TabUiPath;
+        (float Width, float Height)? size = AtcTabs.PageSize();
+        string path = SmartAtlasProtocol.TabUiFor(size?.Width);
         IUiWindow direct = ui.CreateWindowInto(page, path, "sa_tab");
         if (direct.NativeHandle != nint.Zero) return direct;
         context.Logger.Warn($"Loading {path} into the tab page failed; retrying inside a plain frame.");
         IUiControl host = ui.CreateFrame(page, "sa_tab_host");
         host.SetPosition(0f, 0f);
-        host.SetSize(1424f, 820f);
+        host.SetSize(size?.Width + 12f ?? 1424f, size?.Height + 12f ?? 820f);
         IUiWindow hosted = ui.CreateWindowInto(host, path, "sa_tab_hosted");
         if (hosted.NativeHandle != nint.Zero) return hosted;
         host.Visible = false;
