@@ -1,0 +1,63 @@
+# Publishes a mod's release when its tag <id>-v<version> is pushed: builds <id>-<version>.zip with
+# .github/scripts/build-release.ps1 (server .dll, client .dll and payload; never the .cs scripts) and attaches it.
+# Waypoint's Browse panel installs a mod from that zip.
+name: release
+
+on:
+  push:
+    tags: ['*-v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      LOCALEXILE_REF: v0.7.3-beta
+      LECE_VERSION: 1.5.0
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.404
+
+      - name: Use that SDK
+        shell: pwsh
+        run: Set-Content global.json '{ "sdk": { "version": "10.0.404", "rollForward": "disable" } }'
+
+      - name: Check out LocalExile ${{ env.LOCALEXILE_REF }}
+        uses: actions/checkout@v4
+        with:
+          repository: LocalExile/LocalExile
+          ref: ${{ env.LOCALEXILE_REF }}
+          path: localexile
+
+      - name: Check out LECE ${{ env.LECE_VERSION }}
+        uses: actions/checkout@v4
+        with:
+          repository: LocalExile/LocalExile-ClientExtender
+          ref: ${{ env.LECE_VERSION }}
+          path: lece
+
+      - name: Build the release zip
+        shell: pwsh
+        run: .github/scripts/build-release.ps1 -Tag "${{ github.ref_name }}" -LocalExileRoot "${{ github.workspace }}\localexile" -NativeModsRoot "${{ github.workspace }}\lece"
+
+      - name: Publish the release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = '${{ github.ref_name }}'
+          $zip = @(Get-ChildItem out -Filter *.zip)[0].FullName
+          $notes = [IO.Path]::ChangeExtension($zip, '.md')
+          $name = (Get-Content (Get-ChildItem mods -Recurse -Filter mod.json | Select-Object -First 1).FullName -Raw | ConvertFrom-Json).name
+          $version = $tag -replace '^.*-v', ''
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag $zip --clobber }
+          else { gh release create $tag $zip --title "$name $version" --notes-file $notes --latest }
+          if ($LASTEXITCODE -ne 0) { throw 'Publishing the release failed.' }

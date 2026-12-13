@@ -129,3 +129,22 @@ jobs:
             }
             if ($LASTEXITCODE -ne 0) { throw "Build failed: $($project.FullName)" }
           }
+
+      # The release zip, built as a release builds it, so a pull request shows the package is complete (both halves built,
+      # no scripts in it). Download it from the run's artifacts to try it in game.
+      - name: Package
+        if: steps.projects.outputs.any == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($mod in Get-ChildItem mods -Directory) {
+            .github/scripts/build-release.ps1 $mod.Name -LocalExileRoot "${{ github.workspace }}\localexile" -NativeModsRoot "${{ github.workspace }}\lece"
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: steps.projects.outputs.any == 'true'
+        with:
+          name: release-packages
+          path: |
+            out/*.zip
+            out/*.md

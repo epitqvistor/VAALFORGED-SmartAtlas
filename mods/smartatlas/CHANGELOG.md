@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.2 - 2026-12-13
+
+- Fix: the release zip now holds the built mod (`smartatlas.dll`, `smartatlas.Client.dll` and the tab layout) instead
+  of its source. The 1.4.0 and 1.4.1 zips held only the `.cs` files, so Waypoint installed Smart Atlas as a script mod:
+  the server failed to compile it (`CS8795` in `AtlasLink.cs`) and the client half was missing. No code changes.
+- Releases are built by `.github/scripts/build-release.ps1` (the layout of LocalExile-Mods' release script), on every
+  pull request as a check and on a `smartatlas-v*` tag as the published release.
+
 ## 1.4.1 - 2026-12-08
 
 - Docs: the README, the repository README and the mod description (shown in Waypoint's Browse panel) now say plainly
