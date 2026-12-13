@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 - 2026-12-13
+
+- The tab fills the larger window of All The Commands: three steps (choose a tree, check the preview, apply), larger
+  text, shaded preview rows, and saved-tree names on a line of their own. Colours are lighter. The new layout needs All
+  The Commands 2.0 or later, which says how large a tab is; under an older one the tab keeps its old layout.
+
 ## 1.4.2 - 2026-12-13
 
 - Fix: the release zip now holds the built mod (`smartatlas.dll`, `smartatlas.Client.dll` and the tab layout) instead

@@ -43,6 +43,10 @@ internal static class AtcTabs
 
     public static void Unregister(string modId) => Tabs(create: false)?.TryRemove(modId, out _);
 
+    /// <summary>The size of a tab of the open window, in .ui units; null under an All The Commands that does not say.</summary>
+    public static (float Width, float Height)? PageSize() =>
+        Registry().TryGetValue("page", out object? page) && page is ValueTuple<float, float> size ? size : null;
+
     /// <summary>Shows a line in the All The Commands footer while ATC is loaded; otherwise does nothing.</summary>
     public static void Status(string text)
     {

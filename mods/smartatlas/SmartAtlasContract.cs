@@ -8,6 +8,11 @@ public static class SmartAtlasProtocol
     public const int MaxWireNodes = 1000;
     public const string TabUiPath = "Metadata/UI/Mods/smartatlas/SmartAtlasTab.ui";
 
+    /// <summary>The layout for a tab this wide, in .ui units: the widest that fits. Null (All The Commands before 1.6.0,
+    /// which does not say) gets <see cref="TabUiPath"/>, which fits those.</summary>
+    public static string TabUiFor(float? width) =>
+        width >= 2330f ? TabUiPath.Replace(".ui", "Wide.ui") : width >= 1890f ? TabUiPath.Replace(".ui", "Compact.ui") : TabUiPath;
+
     public const string PreviewRequestType = nameof(PreviewRequest);
     public const string PreviewResultType = nameof(PreviewResult);
     public const string ApplyRequestType = nameof(ApplyRequest);
