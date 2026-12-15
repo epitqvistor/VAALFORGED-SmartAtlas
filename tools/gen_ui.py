@@ -13,11 +13,15 @@ H = 1224
 # tab width and saved-trees column; SmartAtlasProtocol.TabUiFor has the same widths
 LAYOUTS = {'Wide': (2330, 876), 'Compact': (1890, 620)}
 
-# The palette of All The Commands (its tools/gen_ui.py).
-GOLD, CAPTION = 'rgb( 226, 190, 126 )', 'rgb( 206, 180, 136 )'
-TEXT, MUTED, FAINT, BRIGHT = 'rgb( 232, 225, 210 )', 'rgb( 182, 171, 150 )', 'rgb( 152, 143, 126 )', 'rgb( 244, 239, 228 )'
-CARD, WELL = 'argb( 255, 34, 31, 30 )', 'argb( 255, 13, 13, 15 )'
-EDGE, WELL_EDGE, BUTTON_EDGE = 'rgb( 124, 98, 64 )', 'rgb( 84, 70, 52 )', 'rgb( 136, 110, 76 )'
+# The palette of All The Commands 2.1 (its tools/gen_ui.py): black, red, warm white. Accent red is never text.
+HEADING = GOLD = CAPTION = 'rgb( 255, 122, 92 )'
+TEXT, MUTED, FAINT, BRIGHT = 'rgb( 255, 246, 238 )', 'rgb( 224, 207, 198 )', 'rgb( 196, 174, 164 )', 'rgb( 255, 255, 255 )'
+CARD, WELL, RAISED = 'argb( 255, 13, 8, 8 )', 'argb( 255, 7, 5, 5 )', 'argb( 255, 36, 20, 21 )'
+SELECTED, ACCENT, ACCENT_BRIGHT = 'argb( 255, 122, 24, 20 )', 'argb( 255, 179, 35, 29 )', 'rgb( 255, 90, 69 )'
+EDGE = WELL_EDGE = BUTTON_EDGE = 'rgb( 90, 32, 35 )'
+EDGE_STRONG, STRIPE = 'rgb( 156, 45, 45 )', 'argb( 255, 20, 13, 13 )'
+SUCCESS_BG, SUCCESS_EDGE = 'argb( 255, 18, 48, 21 )', 'rgb( 63, 138, 58 )'
+ERROR_BG, ERROR_EDGE = 'argb( 255, 46, 15, 13 )', 'rgb( 138, 58, 42 )'
 SMALL, SMALLSC, NORMAL, NORMALSC = 'Fonts.SmallNormal', 'Fonts.SmallNormalSC', 'Fonts.Normal', 'Fonts.NormalSC'
 
 out, ind = [], 0
@@ -68,17 +72,23 @@ def frame(id, x, y, wd, h, bg, edge=None, hidden=False, passive=False):
 
 
 def button(name, x, y, wd, h, text, primary=False, font=SMALLSC, hidden=False, highlight=False):
-    bg, edge = (('argb( 255, 96, 46, 22 )', 'rgb( 214, 158, 92 )') if primary
-                else ('argb( 255, 52, 45, 40 )', BUTTON_EDGE))
+    bg, edge = (ACCENT, ACCENT_BRIGHT) if primary else (RAISED, BUTTON_EDGE)
     with block('BasicButton', f'{name}_button', x, y, wd, h, 'mouse_enabled = true;', f'background_colour = {bg};',
                f'pixel_border_colour = {edge};', hidden=hidden):
         if highlight:
-            frame(f'{name}_highlight', 0, 0, wd, h, 'argb( 255, 110, 58, 28 )', 'rgb( 224, 164, 94 )', True, True).leaf()
-        label(f'{name}_label', 0, 0, wd, h, text, font, 'rgb( 230, 216, 186 )', 'MiddleCentre')
+            frame(f'{name}_highlight', 0, 0, wd, h, SELECTED, ACCENT_BRIGHT, True, True).leaf()
+        label(f'{name}_label', 0, 0, wd, h, text, font, BRIGHT if primary else TEXT, 'MiddleCentre')
 
 
-def title(id, wd, text):
-    label(id, 16, 12, wd - 32, 34, text, NORMALSC, GOLD)
+def title(id, wd, text, number=None):
+    """A card's title: an optional red step badge with its number, the text, a thin red rule under it."""
+    x = 16
+    if number is not None:
+        with frame(f'{id}_badge', 16, 15, 28, 28, ACCENT, ACCENT_BRIGHT, passive=True):
+            label(f'{id}_badge_label', 0, 0, 28, 28, str(number), SMALL, BRIGHT, 'MiddleCentre')
+        x = 54
+    label(id, x, 12, wd - x - 16, 34, text, NORMALSC, HEADING)
+    frame(f'{id}_rule', 16, 48, wd - 32, 1, EDGE_STRONG, passive=True).leaf()
 
 
 def tab(R, S, name):
@@ -86,32 +96,36 @@ def tab(R, S, name):
     W = I - 32          # inside a card
     with block('Frame', 'sa_tab_root', 6, 6, R, H, 'mouse_enabled = true;', 'propagate_properties = false;'):
         with frame('import_panel', 0, 0, I, 292, CARD, EDGE):
-            title('link_caption', I, '1. CHOOSE A TREE')
+            title('link_caption', I, 'CHOOSE A TREE', 1)
             with frame('link_box', 16, 56, W, 46, WELL, BUTTON_EDGE):
                 label('link_value', 12, 0, W - 24, 46, 'Copy a link, then press Paste link.', SMALL, FAINT)
             button('paste', 16, 112, 240, 50, 'Paste link', True)
             button('clear', 266, 112, 150, 50, 'Clear')
             label('target_caption', 16, 178, 400, 30, 'Target Atlas', SMALLSC, CAPTION)
-            for i in range(3):
-                button(f'target_{i + 1}', 16 + 210 * i, 214, 200, 56, f'Atlas {i + 1}', font=NORMALSC, highlight=True)
+            # Atlas 1 | 2 | 3 as one switch: three halves side by side in a well, the picked one red.
+            with frame('target_switch', 16, 214, 630, 56, WELL, EDGE):
+                for i in range(3):
+                    button(f'target_{i + 1}', 210 * i, 0, 210, 56, f'Atlas {i + 1}', font=NORMALSC, highlight=True)
             button('reset', I - 376, 214, 360, 56, 'Reset Atlas 1 to empty')
         with frame('preview_panel', 0, 304, I, 508, CARD, EDGE):
-            title('preview_caption', I, '2. CHECK THE PREVIEW')
+            title('preview_caption', I, 'CHECK THE PREVIEW', 2)
             with frame('preview_well', 16, 56, W, 440, WELL, WELL_EDGE):
                 for i in range(10):
                     if i % 2:
-                        frame(f'row_{i}_stripe', 1, 44 * i, W - 2, 44, 'argb( 255, 34, 33, 36 )', passive=True).leaf()
+                        frame(f'row_{i}_stripe', 1, 44 * i, W - 2, 44, STRIPE, passive=True).leaf()
                     label(f'row_{i}_label', 14, 44 * i, 230, 44, '', NORMAL, MUTED, hidden=True)
                     label(f'row_{i}_value', 254, 44 * i, W - 266, 44, '', NORMAL, TEXT, hidden=True)
         with frame('apply_panel', 0, 824, I, 400, CARD, EDGE):
-            title('apply_caption', I, '3. APPLY')
+            title('apply_caption', I, 'APPLY', 3)
             half = (W - 12) // 2
             button('payment', 16, 56, half, 50, 'Pay with: respec points', hidden=True)
             button('valid_part', 28 + half, 56, half, 50, 'Preview valid part only', hidden=True)
             button('apply', 16, 118, W, 72, 'Import and apply Atlas', True, NORMALSC)
             label('status_caption', 16, 206, 400, 30, 'Status', SMALLSC, CAPTION)
-            # Two lines: a label wraps a longer text.
-            label('status_value', 16, 238, W, 80, '', NORMAL, MUTED)
+            # A green or red bar behind the status after a result (SmartAtlasTab shows one). Two lines: a label wraps.
+            frame('status_bar_ok', 16, 238, W, 80, SUCCESS_BG, SUCCESS_EDGE, hidden=True, passive=True).leaf()
+            frame('status_bar_error', 16, 238, W, 80, ERROR_BG, ERROR_EDGE, hidden=True, passive=True).leaf()
+            label('status_value', 28, 238, W - 24, 80, '', NORMAL, MUTED)
             label('status_detail', 16, 326, W, 60, '', SMALL, MUTED)
         with frame('saved_panel', I + 14, 0, S, H, CARD, EDGE):
             V = S - 32

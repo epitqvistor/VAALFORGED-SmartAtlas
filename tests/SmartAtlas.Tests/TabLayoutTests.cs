@@ -89,4 +89,25 @@ public class TabLayoutTests
         string[] ids = [.. lines.Where(l => l.StartsWith("id = ")).Select(l => l[5..^1])];
         Assert.Equal(ids.Length, ids.Distinct().Count());
     }
+
+    /// <summary>The black-red look of All The Commands 2.1: none of the old gold and brown values is left.</summary>
+    [Theory]
+    [MemberData(nameof(Paths))]
+    public void Layout_HasNoOldColours(string path)
+    {
+        string text = Layout(path);
+        foreach (string old in new[] { "226, 190, 126", "124, 98, 64", "136, 110, 76", "110, 58, 28", "96, 46, 22", "52, 45, 40",
+                     "104, 86, 62", "206, 190, 160", "210, 176, 116", "186, 160, 116", "30, 26, 24", "34, 31, 30" })
+            Assert.DoesNotContain(old, text);
+    }
+
+    /// <summary>The status sits on a green or red bar after a result (SmartAtlasTab shows one of them).</summary>
+    [Theory]
+    [MemberData(nameof(Paths))]
+    public void Layout_HasTheStatusBars(string path)
+    {
+        string[] ids = Ids(path);
+        Assert.Contains("status_bar_ok", ids);
+        Assert.Contains("status_bar_error", ids);
+    }
 }

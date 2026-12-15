@@ -12,15 +12,18 @@ namespace Vaalytics.Mods.SmartAtlas.Client;
 internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow, Action<PreviewRequest> sendPreview,
     Action<ApplyRequest> sendApply, Action<SavedTreeRequest> sendSaved)
 {
-    // AllTheCommands Theme (src/Client/Ui/Theme.cs).
-    const string Gold = "rgb(226, 190, 126)";
-    const string Text = "rgb(232, 225, 210)";
-    const string TextMuted = "rgb(182, 171, 150)";
-    const string TextFaint = "rgb(152, 143, 126)";
-    const string Success = "rgb(164, 212, 130)";
-    const string Warning = "rgb(236, 188, 104)";
-    const string Error = "rgb(236, 112, 92)";
-    const string ButtonText = "rgb(230, 216, 186)";
+    // All The Commands 2.1's Theme (src/Client/Ui/Theme.cs): black, red, warm white. Gold is its heading colour;
+    // accent red is never a text colour. Picked and primary captions are white on red.
+    const string Gold = "rgb(255, 122, 92)";
+    const string White = "rgb(255, 255, 255)";
+    const string Text = "rgb(255, 246, 238)";
+    const string TextMuted = "rgb(224, 207, 198)";
+    const string TextFaint = "rgb(196, 174, 164)";
+    const string Success = "rgb(182, 245, 168)";
+    const string Warning = "rgb(255, 211, 107)";
+    const string Error = "rgb(255, 179, 163)";
+    const string ButtonText = Text;
+    const string Disabled = "rgb(150, 128, 120)";
     const string LinkHint = "Copy a link, then press Paste link.";
     const int RowCount = 10;
 
@@ -29,6 +32,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
 
     IUiWindow? _layout;
     ILabel? _link, _status, _statusDetail, _savedStatus, _savedEmpty;
+    IUiControl? _statusOk, _statusError;
     Btn? _paste, _clear, _apply, _validPart, _payment;
     readonly Btn?[] _targets = new Btn?[ImportPlanner.PresetCount];
     Btn? _save, _reset;
@@ -48,6 +52,8 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         _link = l.Find<ILabel>("link_value");
         _status = l.Find<ILabel>("status_value");
         _statusDetail = l.Find<ILabel>("status_detail");
+        _statusOk = l.Find<IUiControl>("status_bar_ok");
+        _statusError = l.Find<IUiControl>("status_bar_error");
         _savedStatus = l.Find<ILabel>("saved_status");
         _savedEmpty = l.Find<ILabel>("saved_empty");
 
@@ -102,6 +108,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     {
         _layout = null;
         _link = _status = _statusDetail = _savedStatus = _savedEmpty = null;
+        _statusOk = _statusError = null;
         _paste = _clear = _apply = _validPart = _payment = null;
         Array.Clear(_targets);
         _save = _reset = null;
@@ -137,7 +144,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         {
             Set(_targets[i], flow.CanImport);
             if (_targets[i]?.Highlight is { } h) h.Visible = i == target;
-            if (_targets[i]?.Caption is { } c) c.ForegroundColor = i == target ? Gold : ButtonText;
+            if (_targets[i]?.Caption is { } c) c.ForegroundColor = i == target ? White : ButtonText;
         }
 
         var rows = PreviewRows.Build(flow.Link, flow.Preview, target, flow.SavedName);
@@ -168,7 +175,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         Caption(_apply, flow.IsReset
             ? _armed ? $"Click again to reset Atlas {target + 1}" : $"Reset Atlas {target + 1}"
             : _armed ? $"Click again to apply to Atlas {target + 1}" : $"Import and apply to Atlas {target + 1}");
-        if (_apply?.Caption is { } applyCaption) applyCaption.ForegroundColor = _armed ? Warning : flow.CanApply ? Gold : TextFaint;
+        if (_apply?.Caption is { } applyCaption) applyCaption.ForegroundColor = _armed ? Warning : flow.CanApply ? White : Disabled;
 
         if (_status is not null)
         {
@@ -181,6 +188,9 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
                 _ => Text,
             };
         }
+        // A result sits on a green or red bar.
+        if (_statusOk is not null) _statusOk.Visible = flow.State == FlowState.Success;
+        if (_statusError is not null) _statusError.Visible = flow.State == FlowState.Error;
         if (_statusDetail is not null)
             _statusDetail.Text = _armed && flow.IsReset ? $"This empties Atlas {target + 1}. Click the button again to confirm."
                 : _armed ? $"This replaces the tree in Atlas {target + 1}. Click the button again to confirm."
@@ -359,7 +369,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     static void Set(Btn? b, bool enabled)
     {
         if (b?.Button is { } button) button.Enabled = enabled;
-        if (b?.Caption is { } caption) caption.ForegroundColor = enabled ? ButtonText : TextFaint;
+        if (b?.Caption is { } caption) caption.ForegroundColor = enabled ? ButtonText : Disabled;
     }
 
     static void Show(Btn? b, bool visible)

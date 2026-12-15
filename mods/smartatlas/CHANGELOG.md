@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 - 2026-12-15
+
+- The tab matches All The Commands 2.1: black and red, white text. The three steps have red numbered badges and a
+  thin red rule under their titles; Atlas 1 | 2 | 3 is one switch with the picked Atlas in red; Import and apply is the
+  red main button.
+- A result sits on a bar: green when the import or reset went through, red when it failed.
+
 ## 1.5.0 - 2026-12-13
 
 - The tab fills the larger window of All The Commands: three steps (choose a tree, check the preview, apply), larger
