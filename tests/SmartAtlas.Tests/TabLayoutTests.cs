@@ -35,8 +35,13 @@ public class TabLayoutTests
     /// <summary>The code finds controls by id: the newer layouts have every one the first has, but for its headings.</summary>
     [Theory]
     [MemberData(nameof(Paths))]
-    public void Layout_HasEveryControlTheCodeLooksFor(string path) =>
-        Assert.Empty(Ids(SmartAtlasProtocol.TabUiPath).Except(Ids(path)).Except(["sa_title", "sa_subtitle"]));
+    public void Layout_HasEveryControlTheCodeLooksFor(string path)
+    {
+        // The newer layouts page the saved trees and have no details row for a tenth value.
+        string[] missing = [.. Ids(SmartAtlasProtocol.TabUiPath).Except(Ids(path)).Except(["sa_title", "sa_subtitle"])
+            .Where(id => !Regex.IsMatch(id, "^(saved_[89]|row_9)_"))];
+        Assert.Equal([], missing);
+    }
 
     [Theory]
     [MemberData(nameof(Paths))]

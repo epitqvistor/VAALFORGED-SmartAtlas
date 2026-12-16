@@ -47,6 +47,11 @@ internal static class AtcTabs
     public static (float Width, float Height)? PageSize() =>
         Registry().TryGetValue("page", out object? page) && page is ValueTuple<float, float> size ? size : null;
 
+    /// <summary>All The Commands' own way to read and set a .ui text box's text (LECE's does not reach those boxes on 3.29.3d);
+    /// null under an All The Commands before 2.5.</summary>
+    public static (Func<ITextBox, string> Read, Action<ITextBox, string> Write)? TextBoxes() =>
+        Registry().TryGetValue("text", out object? text) && text is ValueTuple<Func<ITextBox, string>, Action<ITextBox, string>> both ? both : null;
+
     /// <summary>Shows a line in the All The Commands footer while ATC is loaded; otherwise does nothing.</summary>
     public static void Status(string text)
     {

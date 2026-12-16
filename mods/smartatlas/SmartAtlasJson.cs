@@ -49,6 +49,15 @@ public static class SmartAtlasJson
         w.WriteBoolean("validPartAllowed", r.ValidPartAllowed);
         w.WriteString("token", r.Token);
         w.WriteNumber("skippedForPoints", r.SkippedForPoints);
+        w.WriteStartArray("passives");
+        foreach (PassivePoints p in r.Passives ?? [])
+        {
+            w.WriteStartObject();
+            w.WriteString("name", p.Name);
+            w.WriteNumber("points", p.Points);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
     });
 
     public static string Write(ApplyResult r) => Json(w =>

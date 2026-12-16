@@ -10,7 +10,7 @@
   It holds no .cs file: a release without the built .dll is compiled by LocalExile as a script mod, which this mod is
   not (Smart Atlas 1.4.0 and 1.4.1 were shipped that way and failed to load).
   The server half builds against the LocalExile checkout in -LocalExileRoot, the client half against the LECE checkout
-  in -NativeModsRoot (the CI checks out LocalExile v0.7.3-beta and LECE 1.5.0).
+  in -NativeModsRoot (the CI checks out LocalExile v0.7.3-beta and LECE 1.6.11).
   -Tag (<id>-v<version>) fails when the mod's mod.json has another version.
   Run from the repository root: .github/scripts/build-release.ps1 smartatlas -LocalExileRoot ..\LocalExile -NativeModsRoot ..\LECE
 #>

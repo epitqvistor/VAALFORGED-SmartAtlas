@@ -62,7 +62,7 @@ public class PointsTrimTests
     {
         var r = new PreviewResult(0, true, false, [], 4, 2, 0, 2, 4, [], [], 0, 0, true, true, false, false, true, "t", 2);
         var link = new AtlasLink(AtlasLinkSource.BareCode, null, 6, [A, B, C, D], 0);
-        Assert.Equal("4 needed / 2 available: 2 node(s) left out", PreviewRows.Build(link, r, 0).First(x => x.Label == "Points").Value);
+        Assert.Equal("4 needed, 2 available", PreviewRows.Build(link, r).First(x => x.Label == "Points").Value);
 
         var f = new SmartAtlasFlow();
         f.BeginReset(0);

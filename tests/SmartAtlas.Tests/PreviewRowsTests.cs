@@ -13,12 +13,11 @@ public class PreviewRowsTests
     [Fact]
     public void Rows_NothingYet_AllDashes()
     {
-        var rows = PreviewRows.Build(null, null, 0);
+        var rows = PreviewRows.Build(null, null);
         Assert.Equal("—", Row(rows, "Source"));
-        Assert.Equal("Atlas 1", Row(rows, "Destination"));
-        Assert.Equal("—", Row(rows, "Imported nodes"));
+        Assert.Equal("—", Row(rows, "Imported"));
         Assert.Equal("—", Row(rows, "Points"));
-        Assert.Equal("—", Row(rows, "Respec cost"));
+        Assert.Equal("—", Row(rows, "Cost"));
         Assert.Equal("—", Row(rows, "Problems"));
     }
 
@@ -26,25 +25,25 @@ public class PreviewRowsTests
     public void Rows_FullPreview()
     {
         var link = new AtlasLink(AtlasLinkSource.PoeNinja, "covens", 6, [1, 2], 1);
-        var rows = PreviewRows.Build(link, P(), 1);
-        Assert.Equal("poe.ninja · league \"covens\" · code v6", Row(rows, "Source"));
-        Assert.Equal("Atlas 2", Row(rows, "Destination"));
-        Assert.Equal("112", Row(rows, "Imported nodes"));
-        Assert.Equal("120 required / 115 available", Row(rows, "Points"));
-        Assert.Equal("64", Row(rows, "To allocate"));
-        Assert.Equal("40", Row(rows, "To remove"));
-        Assert.Equal("40 respec point(s) (or 80,000 gold)", Row(rows, "Respec cost"));
-        Assert.Equal("2 node(s) do not exist in this version of the Atlas. (+1 more)", Row(rows, "Problems"));
-        Assert.Equal("unknown 65535, 9 · unreachable 123", Row(rows, "Node ids"));
-        Assert.Equal("The link's mastery section is not used by the 3.29 Atlas.", Row(rows, "Note"));
+        var rows = PreviewRows.Build(link, P());
+        Assert.Equal("poe.ninja · covens", Row(rows, "Source"));
+        Assert.Equal("112 nodes", Row(rows, "Imported"));
+        Assert.Equal("120 needed, 115 available", Row(rows, "Points"));
+        Assert.Equal("64 added, 40 removed", Row(rows, "Changes"));
+        Assert.Equal("40 respec or 80,000 gold", Row(rows, "Cost"));
+        Assert.Equal("2 - see the status", Row(rows, "Problems"));
+        Assert.Equal("65535, 9", Row(rows, "Unknown"));
+        Assert.Equal("123", Row(rows, "Cut off"));
+        Assert.Equal("masteries are not imported", Row(rows, "Note"));
+        Assert.Equal(9, rows.Count);
     }
 
     [Fact]
-    public void Rows_LinkWithoutLeague_ShowsDash()
+    public void Rows_LinkWithoutLeague()
     {
         var link = new AtlasLink(AtlasLinkSource.BareCode, null, 6, [1], 0);
-        var rows = PreviewRows.Build(link, null, 2);
-        Assert.Equal("tree code · league — · code v6", Row(rows, "Source"));
+        var rows = PreviewRows.Build(link, null);
+        Assert.Equal("tree code", Row(rows, "Source"));
         Assert.DoesNotContain(rows, r => r.Label == "Note");
     }
 
@@ -53,15 +52,15 @@ public class PreviewRowsTests
     [InlineData(false, true, 40, "covered by your free reset")]
     [InlineData(false, false, 0, "none")]
     public void Rows_CostVariants(bool free, bool freeReset, int respec, string expected) =>
-        Assert.Equal(expected, Row(PreviewRows.Build(null, P(free, freeReset, respec), 1), "Respec cost"));
+        Assert.Equal(expected, Row(PreviewRows.Build(null, P(free, freeReset, respec)), "Cost"));
 
     [Fact]
     public void Rows_NoProblems_SaysNone()
     {
         var ok = P() with { Errors = [], Unknown = [], Unreachable = [], CanApply = true };
-        var rows = PreviewRows.Build(null, ok, 1);
+        var rows = PreviewRows.Build(null, ok);
         Assert.Equal("none", Row(rows, "Problems"));
-        Assert.Equal("—", Row(rows, "Node ids"));
+        Assert.DoesNotContain(rows, r => r.Label is "Unknown" or "Cut off");
     }
 
     [Fact]
@@ -70,9 +69,8 @@ public class PreviewRowsTests
         ushort[] many = [.. Enumerable.Range(1, 30).Select(i => (ushort)(1000 + i))];
         var p = new PreviewResult(0, false, false, [new string('x', 120)], 10, 0, 0, 0, 0, many, many, 0, 0, true, true,
             false, false, true, "t");
-        var rows = PreviewRows.Build(null, p, 0);
-        Assert.True(Row(rows, "Problems").Length <= PreviewRows.MaxValueLength, Row(rows, "Problems"));
-        Assert.True(Row(rows, "Node ids").Length <= PreviewRows.MaxValueLength, Row(rows, "Node ids"));
-        Assert.StartsWith("unknown 1001, 1002, 1003, 1004 (+26 more)", Row(rows, "Node ids"));
+        var rows = PreviewRows.Build(null, p);
+        Assert.All(rows, r => Assert.True(r.Value.Length <= PreviewRows.MaxValueLength, r.Value));
+        Assert.Equal("1001, 1002, 1003 (+27)", Row(rows, "Unknown"));
     }
 }

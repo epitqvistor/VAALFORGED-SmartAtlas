@@ -39,7 +39,7 @@ public class SmartAtlasFlowTests
 
         f.OnPreview(Ready(0));
         Assert.Equal(FlowState.PreviewReady, f.State);
-        Assert.Equal("The tree is valid and ready to apply.", f.Status);
+        Assert.Equal("Ready: 138 points, all valid.", f.Status);
         Assert.True(f.CanApply);
 
         ApplyRequest? apply = f.BeginApply(PaymentKind.Gold);
