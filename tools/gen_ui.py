@@ -19,6 +19,8 @@ H, GAP, PAD, APPLY = 1224, 14, 24, 838
 LAYOUTS = {'Wide': (2330, 690, 886, 726), 'Compact': (1890, 560, 716, 586)}
 PAGER_BUTTONS, PAGER_TOP = 7, 1156
 DETAILS, PASSIVES, SAVED = 9, 22, 8
+# All The Commands' border colours by the names of its images
+LINES = {'Edge': (90, 32, 35), 'Strong': (156, 45, 45), 'Bright': (255, 90, 69), 'Done': (63, 138, 58), 'Failed': (138, 58, 42)}
 
 # All The Commands' palette (its tools/gen_ui.py): black, red, warm white. Accent red is never text.
 WELL = 'argb( 255, 7, 5, 5 )'
@@ -70,6 +72,14 @@ def label(id, x, y, wd, h, text='', font=SMALL, colour=TEXT, align='MiddleLeft',
           f'foreground_colour = {colour};', 'mouse_enabled = false;', f'text = "{text}";', hidden=hidden).leaf()
 
 
+def border(colour):
+    """Lines of one of All The Commands' colours (its tools/gen_ui_art.py: LINES) around the inside of a frame. Images and
+    not pixel_border_colour: that line is one unit, which at most resolutions is under a pixel and partly not drawn."""
+    name = next(n for n, c in LINES.items() if colour == f'rgb( {c[0]}, {c[1]}, {c[2]} )')
+    pieces = ('Corner', 'Across', 'Corner', 'Down', 'Down', 'Corner', 'Across', 'Corner')
+    return ['border = normal, ' + ', '.join(f'"{SKIN}Line{name}{piece}"' for piece in pieces) + ';', 'border_position = inside;']
+
+
 def frame(id, x, y, wd, h, bg=None, edge=None, hidden=False, passive=False, art=None):
     """bg is a flat colour, art one of the images instead of it; only Panel is made to tile."""
     extra = [f'background = "{SKIN}{art}", {"tile" if art == "Panel" else "stretch"};'] if art else []
@@ -78,7 +88,7 @@ def frame(id, x, y, wd, h, bg=None, edge=None, hidden=False, passive=False, art=
     if bg:
         extra.append(f'background_colour = {bg};')
     if edge:
-        extra.append(f'pixel_border_colour = {edge};')
+        extra += border(edge)
     return block('Frame', id, x, y, wd, h, *extra, hidden=hidden)
 
 
@@ -156,7 +166,7 @@ def apply(I):
         frame('status_bar_error', PAD, 312, W, 48, ERROR_BG, ERROR_EDGE, hidden=True, passive=True).leaf()
         label('status_value', PAD + 14, 312, W - 28, 48, '', NORMAL, MUTED)
         label('status_detail', PAD + 14, 366, W - 28, 56, '', SMALL, MUTED)
-        line('details_rule', PAD, 448, W, 1, EDGE.replace('rgb( ', 'argb( 255, '))
+        line('details_rule', PAD, 448, W, 2, EDGE.replace('rgb( ', 'argb( 255, '))
         for i in range(DETAILS):
             label(f'row_{i}_label', PAD, 456 + 40 * i, 116, 40, '', SMALL, FAINT, hidden=True)
             label(f'row_{i}_value', PAD + 120, 456 + 40 * i, W - 120, 40, '', SMALL, TEXT, 'MiddleRight', hidden=True)
@@ -168,7 +178,7 @@ def preview(x, M):
         title('preview_caption', M, 'Check the preview', 2)
         label('passive_head', PAD + 18, 72, W - points - 40, 48, 'Passive', NORMAL, MUTED)
         label('points_head', PAD + W - points, 72, points - 18, 48, 'Points', NORMAL, MUTED, 'MiddleRight')
-        line('points_rule', PAD + W - points, 74, 1, 46, EDGE.replace('rgb( ', 'argb( 255, '))
+        line('points_rule', PAD + W - points, 74, 2, 46, EDGE.replace('rgb( ', 'argb( 255, '))
         line('head_line', PAD, 120, W, 2, RULE)
         label('passive_empty', PAD + 18, 130, W - 36, 80, '', NORMAL, FAINT)
         for i in range(PASSIVES):
@@ -184,11 +194,11 @@ def saved(x, S):
         title('saved_caption', S, 'My saved trees')
         label('saved_hint', PAD, 72, W, 34, 'Saves the target Atlas.', NORMAL, MUTED)
         label('save_name_caption', PAD, 110, W, 28, 'Name', SMALLSC, HEADING)
-        # A TextBox clips its own border away where its edge falls between two pixels, so a frame draws it too.
+        # The box and its border are a frame behind a see-through TextBox, whose own border would be a unit thick.
         frame('save_name_edge', PAD, 140, W - 128, 50, WELL, EDGE_STRONG, passive=True).leaf()
-        block('TextBox', 'save_name_box', PAD, 140, W - 128, 50, 'font = Fonts[ "TextBox" ].Normal;',
-              'caret_colour = Colours.White;', f'foreground_colour = {BRIGHT};', f'background_colour = {WELL};',
-              f'pixel_border_colour = {EDGE_STRONG};', 'text = "";').leaf()
+        block('TextBox', 'save_name_box', PAD + 6, 142, W - 140, 46, 'font = Fonts[ "TextBox" ].Normal;',
+              'caret_colour = Colours.White;', f'foreground_colour = {BRIGHT};', 'background_colour = argb( 0, 0, 0, 0 );',
+              'pixel_border_colour = argb( 0, 0, 0, 0 );', 'text = "";').leaf()
         button('save', PAD + W - 120, 140, 120, 50, 'Save', 'Primary')
         label('saved_status', PAD, 194, W, 56, '', SMALL, MUTED)
         label('saved_empty', PAD, 262, W, 44, 'No saved trees yet.', NORMAL, FAINT)
@@ -199,7 +209,7 @@ def saved(x, S):
                 label(f'saved_{i}_info', 0, 58, W - 266, 28, '', SMALL, FAINT)
                 button(f'saved_{i}_load', W - 254, 28, 116, 52, 'Load')
                 button(f'saved_{i}_delete', W - 130, 28, 130, 52, 'Delete')
-                line(f'saved_{i}_line', 0, 106, W, 1, LINE)
+                line(f'saved_{i}_line', 0, 106, W, 2, LINE)
         pager('saved', S)
 
 

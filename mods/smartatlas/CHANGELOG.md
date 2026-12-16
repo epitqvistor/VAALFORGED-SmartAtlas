@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 - 2026-12-16
+
+- Fix: borders and thin lines are no longer missing a side: they were one unit thick, which is less than a pixel at most
+  resolutions. They are two now, drawn with All The Commands' images.
+- Needs All The Commands 2.8.0 or later.
+
 ## 1.7.0 - 2026-12-16
 
 - The tab is three columns, with the textured look of All The Commands' own tabs: choose a tree and apply it on the left,

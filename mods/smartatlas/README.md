@@ -3,14 +3,14 @@
 > [!IMPORTANT]
 > **Smart Atlas is an add-on for [All The Commands](https://github.com/epitqvistor/AllTheCommands) and does not work
 > on its own.** It has no window of its own: it adds a **Smart Atlas** tab to the All The Commands window (F8).
-> Install **All The Commands 2.5.0 or later** first, then Smart Atlas.
+> Install **All The Commands 2.8.0 or later** first, then Smart Atlas.
 
 Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own
 trees, previewing every change first, from a Smart Atlas tab in All The Commands.
 
 ## Requirements
 
-- **[All The Commands](https://github.com/epitqvistor/AllTheCommands) 2.5.0 or later** (the tab uses its images,
+- **[All The Commands](https://github.com/epitqvistor/AllTheCommands) 2.8.0 or later** (the tab uses its images,
   and reads the name box through it). Install it first, from Waypoint's **Browse** panel (`epitqvistor/AllTheCommands`)
   or from its release.
 - LocalExile 0.7.3-beta, game 3.29.3c or 3.29.3d.
@@ -116,7 +116,7 @@ See [docs/IMPORTER.md](../../docs/IMPORTER.md) for the format.
 - The server runs the 3.29 Atlas. A tree from a later league may name nodes this Atlas does not have; they are listed
   as unknown, never swapped for other nodes.
 - Masteries in a link are not part of the 3.29 Atlas and are never applied (the preview notes them).
-- The tab needs All The Commands 2.5.0+. Its `.ui` layout is served only to mods Waypoint has built (they are in its
+- The tab needs All The Commands 2.8.0+. Its `.ui` layout is served only to mods Waypoint has built (they are in its
   ledger); a mod copied by hand shows no layout. The 1.1.0 tab, saved trees, the apply flow in game, and hot reload have
   **not been tested in game yet**: see [TESTING.md](TESTING.md).
 

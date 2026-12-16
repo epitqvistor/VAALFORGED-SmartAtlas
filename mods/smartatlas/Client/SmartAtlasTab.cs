@@ -311,7 +311,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         Place(_statusDetail, TabSizes.Inset + TabSizes.StatusInset, TabSizes.StatusTop + tall + TabSizes.DetailGap, inner,
             TabSizes.DetailHeight, s.Import, TabSizes.ApplyHeight);
         var (top, row) = s.Details(flow.Status);
-        Place(_detailsRule, TabSizes.Inset, top, s.StatusWidth, 1f, s.Import, TabSizes.ApplyHeight);
+        Place(_detailsRule, TabSizes.Inset, top, s.StatusWidth, 2f, s.Import, TabSizes.ApplyHeight);
         for (int i = 0; i < _rows.Count; i++)
         {
             Place(_rows[i].Label, TabSizes.Inset, top + 8f + i * row, 116f, row, s.Import, TabSizes.ApplyHeight);
