@@ -21,13 +21,14 @@
 - **Saved trees** (`SavedTreesTests`): store text missing or damaged, names by Atlas and time, newest first, distinct
   ids, empty Atlas and the 10-tree limit refused, delete, bad entries dropped, the request and list JSON as the client
   sends and reads them, Load and Paste in the tab state, the saved tree named as the preview's source.
+- **Enter in the name box** (`SubmitNameTests`): a held Enter saves once, a name in use or a blank one is not saved.
 - **Points** (`PointsTrimTests`): a tree too big for the points keeps the nodes nearest the start, granted points of
   kept nodes stretch the budget, nothing is cut when the points suffice, no room for one node is refused, the
   left-out count reaches the client, the Points row and status.
 - **Reset** (`ResetTests`): no nodes plans removing everything, a locked Atlas is still refused, an empty Atlas is a
   no-op, the tab state follows the target Atlas, the preview names it.
 - **Tab layout** (`TabLayoutTests`): `SmartAtlasTab.ui` is UTF-16LE with BOM, every property line is one well-formed
-  assignment, blocks balance, ids are unique. The game's own parser is not run here.
+  assignment, blocks balance, ids are unique, every image is one this mod ships. The game's own parser is not run here.
 
 - **Apply decisions** (`ReviewFixTests`): which payment is taken, when the free reset is spent, the next presets
   (Atlas 2 never touches 1 and 3), the price in the preview token, unpayable imports, official link variants.
@@ -95,7 +96,7 @@ Everything below is **unverified** until someone runs it in game.
 | 6 | Respec points / gold are taken as the preview says; the gold counter updates. | not run yet |
 | 7 | A link with unknown nodes is refused; **Preview valid part only** then apply works when the setting allows it. | not run yet |
 | 8 | Importing the same tree again says it already matches, at no cost. | not run yet |
-| 9 | Typing `Abyss` and clicking **Save** (or Enter) adds a row `Abyss`; saving `Abyss` again updates it; a blank name gives `Atlas n · date time`; an empty Atlas is refused with a message. Whether the name box can be read on 3.29.3d is unverified (3.29.3c expected to work). | not run yet |
+| 9 | Typing `Abyss` and clicking **Save** adds a row `Abyss`; saving `Abyss` again updates it; on LECE 1.8.0 Enter adds a new name once, also when held, and with a name in use only says so; a blank name gives `Atlas n · date time`; an empty Atlas is refused with a message. Whether the name box can be read on 3.29.3d is unverified (3.29.3c expected to work). | not run yet |
 | 10 | **Load** on a saved row previews it into the target Atlas; two clicks apply it. | not run yet |
 | 11 | **Delete** shows **Sure?**; the second click removes the row. The list survives a relog and is shared by the account's characters in the league. | not run yet |
 | 12 | `/smartatlas preview 1 <link>` and `/smartatlas apply 1` work without the tab. | not run yet |

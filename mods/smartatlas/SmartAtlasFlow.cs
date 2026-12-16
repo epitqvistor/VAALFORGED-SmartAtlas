@@ -14,8 +14,13 @@ public sealed class SmartAtlasFlow
     public const string StatusNoAnswerApply = "The server did not answer. Reopen the Atlas to check whether it changed.";
     public const float AnswerTimeoutSeconds = 15f;
     public const int MaxLinkDisplay = 96;
+    /// <summary>Longer than the longest delay Windows has before a held key repeats (1 s).</summary>
+    public const long EnterRepeatMs = 1200;
 
     float _waited;
+    bool _savedKnown;
+    string? _enterName;
+    long _enterAt;
 
     public FlowState State { get; private set; } = FlowState.Idle;
     public int TargetPreset { get; private set; }
@@ -111,6 +116,33 @@ public sealed class SmartAtlasFlow
         Saved = list.Trees ?? [];
         SavedStatus = list.Message ?? "";
         SavedOk = list.Success;
+        _savedKnown = true;
+    }
+
+    /// <summary>
+    /// Enter in the name box: the name to save the target Atlas under, or null to save nothing. Unlike the Save button it
+    /// never replaces a tree and never saves without a name. LECE raises Submitted for every key-down, so a held Enter
+    /// comes again and again: first with the same name, then, once the save has cleared the box, with none.
+    /// <paramref name="now"/> is a millisecond clock.
+    /// </summary>
+    public string? SubmitName(string? typed, long now)
+    {
+        string name = SavedTreeStore.CleanName(typed);
+        if (name.Length == 0) return null;
+        bool repeat = name == _enterName && now - _enterAt < EnterRepeatMs;
+        (_enterName, _enterAt) = (name, now);
+        if (repeat) return null;
+        if (!_savedKnown)
+        {
+            (SavedOk, SavedStatus) = (false, "Your saved trees are still loading. Try again in a moment.");
+            return null;
+        }
+        if (Saved.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)) is { } used)
+        {
+            (SavedOk, SavedStatus) = (false, $"\"{used.Name}\" is already saved. Click Save to replace it.");
+            return null;
+        }
+        return name;
     }
 
     public PreviewRequest? BeginValidPartPreview()

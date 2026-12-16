@@ -10,7 +10,7 @@ trees, previewing every change first, from a Smart Atlas tab in All The Commands
 
 ## Requirements
 
-- **[All The Commands](https://github.com/epitqvistor/AllTheCommands) 2.8.0 or later** (the tab uses its images,
+- **[All The Commands](https://github.com/epitqvistor/AllTheCommands) 2.8.0 or later** (the tab lives in its window,
   and reads the name box through it). Install it first, from Waypoint's **Browse** panel (`epitqvistor/AllTheCommands`)
   or from its release.
 - LocalExile 0.7.3-beta, game 3.29.3c or 3.29.3d.
@@ -43,9 +43,10 @@ error.
 
 The right panel keeps copies of your own trees, so you can switch between them without a link:
 
-- Type a name (for example `Abyss`) and click **Save** (or press Enter): the target Atlas chosen on the left is
-  saved as it is now. Saving under an existing name replaces that tree. Without a name it is named like
-  `Atlas 2 · 2026-12-08 14:05`. Up to 10 trees.
+- Type a name (for example `Abyss`) and click **Save**: the target Atlas chosen on the left is saved as it is now.
+  Saving under an existing name replaces that tree. Without a name it is named like `Atlas 2 · 2026-12-08 14:05`.
+  Up to 10 trees.
+- Enter in the name box (LECE 1.8.0 or later) saves too, but only under a new name: it never replaces a tree.
 - **Load** previews a saved tree into the target Atlas. Applying it is the same as a link: same checks, same price,
   same two clicks.
 - **Delete** turns into **Sure?**; click it again to delete.

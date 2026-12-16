@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.2 - 2026-12-16
+
+- Fix: Smart Atlas can be installed and updated with LECE 1.8.0, which refuses a mod whose layout uses another mod's
+  images. It now ships its own copy of the images it draws with; the tab looks the same.
+- Fix: Enter in the name box, which LECE 1.8.0 reports for the first time, saves a new name once. Holding it saves nothing
+  more, and it never replaces a saved tree or saves one without a name: click **Save** for that.
+
 ## 1.7.1 - 2026-12-16
 
 - Fix: borders and thin lines are no longer missing a side: they were one unit thick, which is less than a pixel at most

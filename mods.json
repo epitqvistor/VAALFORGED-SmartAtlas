@@ -1,6 +1,6 @@
 {
   "version": 1,
   "mods": [
-    { "id": "smartatlas", "name": "Smart Atlas", "description": "Add-on for All The Commands (install it first, version 2.8.0 or later): a Smart Atlas tab that imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own trees, previewing every change first.", "author": "Vaalytics", "version": "1.7.1", "compatibleClientVersions": ["0.7.3-beta"], "kind": "feature", "type": "project", "path": "mods/smartatlas", "depends": ["Game"], "leagues": "all", "settings": true }
+    { "id": "smartatlas", "name": "Smart Atlas", "description": "Add-on for All The Commands (install it first, version 2.8.0 or later): a Smart Atlas tab that imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own trees, previewing every change first.", "author": "Vaalytics", "version": "1.7.2", "compatibleClientVersions": ["0.7.3-beta"], "kind": "feature", "type": "project", "path": "mods/smartatlas", "depends": ["Game"], "leagues": "all", "settings": true }
   ]
 }

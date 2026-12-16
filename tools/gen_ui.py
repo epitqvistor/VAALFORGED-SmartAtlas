@@ -8,18 +8,20 @@ the right. TabSizes.cs has the sizes the code places controls by (a test compare
 
 Stock 3.29 controls only, ids unique in the whole file, UTF-16LE with BOM and CRLF. A Label made in code has no font and
 draws nothing, so every text lives here. A caption that does not fit its button wraps onto a second line.
-The images are All The Commands' own (its mod.json lists them in the game's sprite list); this mod never loads without it.
+The images are this mod's own copy of All The Commands' textures (art-src/ui-atlas.png, encoded as Ui.dds): LECE 1.8.0
+refuses a .ui that names another mod's images. mod.json lists the ones in use for the game's sprite list
+(nativeClient.spritePatches); a new one is added there too (a test compares them).
 """
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent.parent / 'mods/smartatlas/client-assets/Metadata/UI/Mods/smartatlas'
-SKIN = 'Art/2DArt/UIImages/Mods/all-the-commands/'
+SKIN = 'Art/2DArt/UIImages/Mods/smartatlas/'
 H, GAP, PAD, APPLY = 1224, 14, 24, 838
 # tab width: the three columns (TabSizes); SmartAtlasProtocol.TabUiFor has the same widths
 LAYOUTS = {'Wide': (2330, 690, 886, 726), 'Compact': (1890, 560, 716, 586)}
 PAGER_BUTTONS, PAGER_TOP = 7, 1156
 DETAILS, PASSIVES, SAVED = 9, 22, 8
-# All The Commands' border colours by the names of its images
+# All The Commands' border colours by the names of the images
 LINES = {'Edge': (90, 32, 35), 'Strong': (156, 45, 45), 'Bright': (255, 90, 69), 'Done': (63, 138, 58), 'Failed': (138, 58, 42)}
 
 # All The Commands' palette (its tools/gen_ui.py): black, red, warm white. Accent red is never text.
@@ -73,8 +75,9 @@ def label(id, x, y, wd, h, text='', font=SMALL, colour=TEXT, align='MiddleLeft',
 
 
 def border(colour):
-    """Lines of one of All The Commands' colours (its tools/gen_ui_art.py: LINES) around the inside of a frame. Images and
-    not pixel_border_colour: that line is one unit, which at most resolutions is under a pixel and partly not drawn."""
+    """Lines of one of All The Commands' colours (drawn by its tools/gen_ui_art.py: LINES) around the inside of a frame.
+    Images and not pixel_border_colour: that line is one unit, which at most resolutions is under a pixel and partly not
+    drawn."""
     name = next(n for n, c in LINES.items() if colour == f'rgb( {c[0]}, {c[1]}, {c[2]} )')
     pieces = ('Corner', 'Across', 'Corner', 'Down', 'Down', 'Corner', 'Across', 'Corner')
     return ['border = normal, ' + ', '.join(f'"{SKIN}Line{name}{piece}"' for piece in pieces) + ';', 'border_position = inside;']
