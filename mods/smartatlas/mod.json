@@ -3,7 +3,7 @@
   "name": "Smart Atlas",
   "description": "Add-on for All The Commands (install it first, version 2.8.0 or later): a Smart Atlas tab that imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own trees, previewing every change first.",
   "author": "Vaalytics",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "compatibleClientVersions": [
     "0.7.3-beta"
   ],
@@ -29,7 +29,9 @@
     "overlays": [
       "Metadata/UI/Mods/smartatlas/SmartAtlasTab.ui",
       "Metadata/UI/Mods/smartatlas/SmartAtlasTabWide.ui",
-      "Metadata/UI/Mods/smartatlas/SmartAtlasTabCompact.ui"
+      "Metadata/UI/Mods/smartatlas/SmartAtlasTabCompact.ui",
+      "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+      "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds.header"
     ],
     "replaces": [],
     "rawAccess": false,
@@ -42,6 +44,208 @@
       "minVersion": "1.7.0",
       "supportsGracefulFallback": true,
       "channelName": "smartatlas"
-    }
+    },
+    "spritePatches": [
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/ButtonGem",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 376,
+        "y1": 404,
+        "x2": 395,
+        "y2": 423
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/ButtonHover",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 76,
+        "y1": 260,
+        "x2": 139,
+        "y2": 323
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/ButtonNormal",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 4,
+        "y1": 260,
+        "x2": 67,
+        "y2": 323
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/ButtonPressed",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 148,
+        "y1": 260,
+        "x2": 211,
+        "y2": 323
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineBrightAcross",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 386,
+        "y1": 452,
+        "x2": 449,
+        "y2": 453
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineBrightCorner",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 376,
+        "y1": 452,
+        "x2": 377,
+        "y2": 453
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineBrightDown",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 200,
+        "y1": 332,
+        "x2": 201,
+        "y2": 395
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineDoneAcross",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 168,
+        "y1": 472,
+        "x2": 231,
+        "y2": 473
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineDoneCorner",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 158,
+        "y1": 472,
+        "x2": 159,
+        "y2": 473
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineDoneDown",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 230,
+        "y1": 332,
+        "x2": 231,
+        "y2": 395
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineEdgeAcross",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 222,
+        "y1": 452,
+        "x2": 285,
+        "y2": 453
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineEdgeCorner",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 212,
+        "y1": 452,
+        "x2": 213,
+        "y2": 453
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineEdgeDown",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 180,
+        "y1": 332,
+        "x2": 181,
+        "y2": 395
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineFailedAcross",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 250,
+        "y1": 472,
+        "x2": 313,
+        "y2": 473
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineFailedCorner",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 240,
+        "y1": 472,
+        "x2": 241,
+        "y2": 473
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineFailedDown",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 240,
+        "y1": 332,
+        "x2": 241,
+        "y2": 395
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineStrongAcross",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 304,
+        "y1": 452,
+        "x2": 367,
+        "y2": 453
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineStrongCorner",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 294,
+        "y1": 452,
+        "x2": 295,
+        "y2": 453
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/LineStrongDown",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 190,
+        "y1": 332,
+        "x2": 191,
+        "y2": 395
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/Ornament",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 348,
+        "y1": 404,
+        "x2": 367,
+        "y2": 423
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/Panel",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 256,
+        "y1": 0,
+        "x2": 511,
+        "y2": 255
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/PrimaryHover",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 292,
+        "y1": 260,
+        "x2": 355,
+        "y2": 323
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/PrimaryNormal",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 220,
+        "y1": 260,
+        "x2": 283,
+        "y2": 323
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/PrimaryPressed",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 364,
+        "y1": 260,
+        "x2": 427,
+        "y2": 323
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/smartatlas/Tick",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/smartatlas/Ui.dds",
+        "x1": 284,
+        "y1": 404,
+        "x2": 307,
+        "y2": 427
+      }
+    ]
   }
 }

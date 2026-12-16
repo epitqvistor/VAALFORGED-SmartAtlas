@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Xunit;
 
@@ -114,5 +115,46 @@ public class TabLayoutTests
         string[] ids = Ids(path);
         Assert.Contains("status_bar_ok", ids);
         Assert.Contains("status_bar_error", ids);
+    }
+
+    /// <summary>LECE 1.8.0 refuses a package whose .ui names an image that the mod itself does not ship.</summary>
+    [Theory]
+    [MemberData(nameof(Paths))]
+    public void Layout_UsesOnlyImagesThisModShips(string path)
+    {
+        HashSet<string> own = [.. Sprites().Select(s => s.GetProperty("name").GetString()!)];
+        string[] used = [.. Regex.Matches(Layout(path), "\"(Art/[^\"]+)\"").Select(m => m.Groups[1].Value).Distinct()];
+        Assert.Equal([], used.Except(own));
+    }
+
+    [Fact]
+    public void Sprites_AreThisModsOwn_AndLieOnItsTexture()
+    {
+        string manifest = File.ReadAllText(RepoPaths.Mod("mod.json"));
+        JsonElement[] sprites = Sprites();
+        Assert.NotEmpty(sprites);
+        Assert.Equal(sprites.Length, sprites.Select(s => s.GetProperty("name").GetString()).Distinct().Count());
+        foreach (JsonElement sprite in sprites)
+        {
+            Assert.StartsWith("Art/2DArt/UIImages/Mods/smartatlas/", sprite.GetProperty("name").GetString());
+            string texture = sprite.GetProperty("texture").GetString()!;
+            byte[] dds = File.ReadAllBytes(RepoPaths.Mod(Path.Combine("client-assets", texture)));
+            int height = BitConverter.ToInt32(dds, 12), width = BitConverter.ToInt32(dds, 16);
+            int At(string edge) => sprite.GetProperty(edge).GetInt32();
+            Assert.True(0 <= At("x1") && At("x1") <= At("x2") && At("x2") < width, sprite.ToString());
+            Assert.True(0 <= At("y1") && At("y1") <= At("y2") && At("y2") < height, sprite.ToString());
+            foreach (string file in new[] { texture, texture + ".header" })
+            {
+                Assert.True(File.Exists(RepoPaths.Mod(Path.Combine("client-assets", file))), file);
+                Assert.Contains($"\"{file}\"", manifest[..manifest.IndexOf("\"spritePatches\"", StringComparison.Ordinal)]);
+            }
+        }
+    }
+
+    static JsonElement[] Sprites()
+    {
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(RepoPaths.Mod("mod.json")));
+        return manifest.RootElement.GetProperty("nativeClient").TryGetProperty("spritePatches", out JsonElement sprites)
+            ? [.. sprites.Clone().EnumerateArray()] : [];
     }
 }

@@ -78,7 +78,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
             try
             {
                 _saveName.MaxLength = SavedTreeStore.MaxNameLength;
-                _saveName.Submitted += _ => OnSave();
+                _saveName.Submitted += OnEnter;
             }
             catch (Exception ex) { context.Logger.Warn($"Smart Atlas: the name box could not be set up: {ex.Message}"); }
         }
@@ -136,6 +136,7 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
         _paste = _clear = _apply = _validPart = _payment = null;
         Array.Clear(_targets);
         _save = _reset = null;
+        if (_saveName is not null) _saveName.Submitted -= OnEnter;
         _saveName = null;
         _rows.Clear();
         _saved.Clear();
@@ -425,12 +426,32 @@ internal sealed class SmartAtlasTab(IClientContext context, SmartAtlasFlow flow,
     }
 
     /// <summary>Saves the target Atlas under the typed name (blank: Atlas and time); the same name replaces that tree.</summary>
-    void OnSave()
+    void OnSave() => Save(TypedName());
+
+    /// <summary>Enter in the name box saves a new name once; see <see cref="SmartAtlasFlow.SubmitName"/>.</summary>
+    void OnEnter(string _)
+    {
+        try
+        {
+            if (flow.SubmitName(TypedName(), Environment.TickCount64) is { } name) Save(name);
+            else Refresh();
+        }
+        catch (Exception ex) { context.Logger.Warn($"Smart Atlas: Enter in the name box failed: {ex.Message}"); }
+    }
+
+    string? TypedName()
+    {
+        try { return _saveName is null ? null : AtcTabs.TextBoxes() is { } text ? text.Read(_saveName) : _saveName.Text; }
+        catch (Exception ex)
+        {
+            context.Logger.Warn($"Smart Atlas: the name box could not be read: {ex.Message}");
+            return null;
+        }
+    }
+
+    void Save(string? name)
     {
         Disarm();
-        string? name = null;
-        try { name = _saveName is null ? null : AtcTabs.TextBoxes() is { } text ? text.Read(_saveName) : _saveName.Text; }
-        catch (Exception ex) { context.Logger.Warn($"Smart Atlas: the name box could not be read: {ex.Message}"); }
         _savedPage = 0; // the newest tree comes first
         sendSaved(new SavedTreeRequest(SavedTreeAction.Save, flow.TargetPreset, null, SavedTreeStore.CleanName(name)));
         try
