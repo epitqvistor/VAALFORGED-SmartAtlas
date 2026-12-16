@@ -64,6 +64,6 @@ public class ResetTests
     public void Rows_Reset_NamedAsSource()
     {
         var link = new AtlasLink(AtlasLinkSource.Reset, null, 0, [], 0);
-        Assert.Equal("reset to an empty tree", PreviewRows.Build(link, null, 0)[0].Value);
+        Assert.Equal("reset to an empty tree", PreviewRows.Build(link, null)[0].Value);
     }
 }

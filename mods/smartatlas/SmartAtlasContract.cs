@@ -25,11 +25,12 @@ public static class SmartAtlasProtocol
 /// <paramref name="ValidPartOnly"/> previews applying only the nodes that exist and connect to the start.
 public sealed record PreviewRequest(int Preset, ushort[] Nodes, string Source, string? League, bool ValidPartOnly = false);
 
-/// <summary>Server → client: the preview of one preset. <see cref="Token"/> fingerprints the preset as it was.</summary>
+/// <summary>Server → client: the preview of one preset. <see cref="Token"/> fingerprints the preset as it was.
+/// <see cref="Passives"/> counts the tree that would be applied by mechanic; null from a server before 1.7.0.</summary>
 public sealed record PreviewResult(int Preset, bool CanApply, bool IsNoOp, string[] Errors, int Imported, int ToAllocate,
     int ToRemove, int PointsAvailable, int PointsRequired, ushort[] Unknown, ushort[] Unreachable, int RespecPointsNeeded,
     long GoldNeeded, bool CanPayRespec, bool CanPayGold, bool FreeReset, bool FreeMode, bool ValidPartAllowed, string Token,
-    int SkippedForPoints = 0);
+    int SkippedForPoints = 0, PassivePoints[]? Passives = null);
 
 /// <summary>Client → server: apply the import previewed with <paramref name="Token"/>.</summary>
 public sealed record ApplyRequest(int Preset, ushort[] Nodes, bool ValidPartOnly, PaymentKind Payment, string Token);

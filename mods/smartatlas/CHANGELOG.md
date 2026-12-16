@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.7.1 - 2026-12-16
+
+- Fix: borders and thin lines are no longer missing a side: they were one unit thick, which is less than a pixel at most
+  resolutions. They are two now, drawn with All The Commands' images.
+- Needs All The Commands 2.8.0 or later.
+
+## 1.7.0 - 2026-12-16
+
+- The tab is three columns, with the textured look of All The Commands' own tabs: choose a tree and apply it on the left,
+  the preview in the middle, the saved trees on the right. A step's badge gets a green tick when it is done.
+- **Check the preview** lists what the tree spends its points on: each mechanic (Breach, Ritual, Scarabs...), keystone and
+  map bonus with its points, most first. The server counts them from the game's own nodes (`PreviewResult.passives`;
+  `serverHalf.minVersion` is 1.7.0). The source, points, changes, cost and problems are under the status.
+- Pay with and Preview valid part only stay in view, dimmed while they do not apply. A ready tree says
+  *Ready: 118 points, all valid.*
+- Saved trees show their points and Atlas, eight to a page.
+- Fix: the name typed for a saved tree is read on game 3.29.3d, where LECE does not reach `.ui` text boxes (through All
+  The Commands 2.5.0 or later).
+- Needs All The Commands 2.5.0 or later and LECE 1.6.11 or later.
+
+## 1.6.0 - 2026-12-15
+
+- The tab matches All The Commands 2.1: black and red, white text. The three steps have red numbered badges and a
+  thin red rule under their titles; Atlas 1 | 2 | 3 is one switch with the picked Atlas in red; Import and apply is the
+  red main button.
+- A result sits on a bar: green when the import or reset went through, red when it failed.
+
 ## 1.5.0 - 2026-12-13
 
 - The tab fills the larger window of All The Commands: three steps (choose a tree, check the preview, apply), larger

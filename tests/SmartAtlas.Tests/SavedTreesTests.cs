@@ -164,8 +164,8 @@ public class SavedTreesTests
     {
         var tree = Add([], 0, [10, 20], At)[0];
         var link = new AtlasLink(AtlasLinkSource.Saved, null, 0, tree.Nodes, 0);
-        var rows = PreviewRows.Build(link, null, 0, tree.Name);
-        Assert.Equal("saved tree \"Atlas 1 · 2026-12-08 14:05\"", rows[0].Value);
+        var rows = PreviewRows.Build(link, null, tree.Name);
+        Assert.Equal("saved: Atlas 1 · 2026-12-0...", rows[0].Value);
     }
 
     [Fact]

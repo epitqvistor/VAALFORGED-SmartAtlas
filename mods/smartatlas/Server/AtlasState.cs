@@ -76,7 +76,8 @@ internal static class AtlasState
         ImportPlan plan = ImportPlanner.Plan(g, Request(player, r.Preset, r.Nodes, validPart, s));
         CostQuote quote = Quote(player, g, plan, r.Preset, s);
         PreviewResult result = SmartAtlasJson.ToPreview(plan, quote, ImportPlanner.ImportedCount(g, r.Nodes),
-            s.AllowValidPartApply, ImportPlanner.Token(Current(player, r.Preset), quote));
+            s.AllowValidPartApply, ImportPlanner.Token(Current(player, r.Preset), quote))
+            with { Passives = PassiveGroups.Count(plan.Target.Select(Game.AtlasPassiveNodes.Find).OfType<AtlasPassives.Node>().Select(n => (n.Id, n.Name))) };
         if (r.ValidPartOnly && !s.AllowValidPartApply)
             result = result with { CanApply = false, Errors = [.. result.Errors, ErrorValidPartOff] };
         return result;

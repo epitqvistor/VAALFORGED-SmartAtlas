@@ -10,7 +10,6 @@ public sealed class SmartAtlasFlow
 {
     public const string StatusIdle = "Waiting for an Atlas URL.";
     public const string StatusImporting = "Reading and validating the imported tree.";
-    public const string StatusReady = "The tree is valid and ready to apply.";
     public const string StatusNoAnswerPreview = "The server did not answer. Is the Smart Atlas server half enabled?";
     public const string StatusNoAnswerApply = "The server did not answer. Reopen the Atlas to check whether it changed.";
     public const float AnswerTimeoutSeconds = 15f;
@@ -133,7 +132,7 @@ public sealed class SmartAtlasFlow
         Status = result.IsNoOp && result.CanApply ? $"Atlas {TargetPreset + 1} already matches this tree."
             : result.CanApply && result.SkippedForPoints > 0
                 ? $"Not enough points: {result.SkippedForPoints} node(s) of the tree will be left out."
-            : result.CanApply ? StatusReady
+            : result.CanApply ? IsReset ? $"Ready: empties Atlas {TargetPreset + 1}." : $"Ready: {result.PointsRequired} points, all valid."
             : result.Errors.FirstOrDefault() ?? "This tree cannot be applied.";
     }
 

@@ -3,18 +3,18 @@
 > [!IMPORTANT]
 > **Smart Atlas is an add-on for [All The Commands](https://github.com/epitqvistor/AllTheCommands) and does not work
 > on its own.** It has no window of its own: it adds a **Smart Atlas** tab to the All The Commands window (F8).
-> Install **All The Commands 1.3.0 or later** first, then Smart Atlas.
+> Install **All The Commands 2.8.0 or later** first, then Smart Atlas.
 
 Imports an Atlas passive tree from a poe.ninja link into Atlas 1, 2 or 3, and saves and restores copies of your own
 trees, previewing every change first, from a Smart Atlas tab in All The Commands.
 
 ## Requirements
 
-- **[All The Commands](https://github.com/epitqvistor/AllTheCommands) 1.3.0 or later** (the first version that
-  accepts tabs from other mods). Install it first, from Waypoint's **Browse** panel (`epitqvistor/AllTheCommands`)
+- **[All The Commands](https://github.com/epitqvistor/AllTheCommands) 2.8.0 or later** (the tab uses its images,
+  and reads the name box through it). Install it first, from Waypoint's **Browse** panel (`epitqvistor/AllTheCommands`)
   or from its release.
 - LocalExile 0.7.3-beta, game 3.29.3c or 3.29.3d.
-- LECE 1.5.0 or later, enabled in Waypoint (**Settings → Enable LECE client extender**).
+- LECE 1.6.11 or later, enabled in Waypoint (**Settings → Enable LECE client extender**).
 
 Without All The Commands, LECE does not load Smart Atlas's client half (it depends on `all-the-commands`), so there is
 no tab; only the chat commands below still work.
@@ -23,10 +23,11 @@ no tab; only the chat commands below still work.
 
 1. On [poe.ninja](https://poe.ninja/poe1/atlas-trees), open an Atlas tree and copy the page's address.
 2. Open All The Commands (F8 or the **Commands** button) and choose the **Smart Atlas** tab.
-3. Choose the target: **Atlas 1**, **Atlas 2** or **Atlas 3** (the chosen one is framed in gold).
+3. Choose the target: **Atlas 1**, **Atlas 2** or **Atlas 3** (the chosen one is red).
 4. Click **Paste link**. The tab reads the link from the clipboard and previews it at once.
-5. Read the preview: the source and league, the target Atlas, how many nodes are imported, allocated and removed, the
-   points the tree needs against those you have, what removing nodes costs, and any problems. A value the link or the
+5. Read the preview: the middle panel lists what the tree spends its points on, by mechanic, keystone and map bonus. Under
+   the status are the source and league, how many nodes are imported, added and removed, the points the tree needs
+   against those you have, what removing nodes costs, and any problems. A value the link or the
    server did not give is shown as `—`.
 6. Click **Import and apply to Atlas n**, then click it again (**Click again to apply to Atlas n**) to apply. Any other
    click cancels the confirmation. Only the chosen Atlas changes; the other two are never touched.
@@ -35,7 +36,7 @@ no tab; only the chat commands below still work.
 points or gold, or free with the free reset). Confirm it with the same two clicks. **Clear** empties the link and the
 preview. Choosing another Atlas previews the same tree there again. The status line
 (and the All The Commands footer) says what is happening: *Waiting for an Atlas URL*, *Reading and validating the
-imported tree*, *The tree is valid and ready to apply*, *Configuring Atlas n*, *Atlas n successfully configured*, or the
+imported tree*, *Ready: 118 points, all valid*, *Configuring Atlas n*, *Atlas n successfully configured*, or the
 error.
 
 ### My saved trees
@@ -115,7 +116,7 @@ See [docs/IMPORTER.md](../../docs/IMPORTER.md) for the format.
 - The server runs the 3.29 Atlas. A tree from a later league may name nodes this Atlas does not have; they are listed
   as unknown, never swapped for other nodes.
 - Masteries in a link are not part of the 3.29 Atlas and are never applied (the preview notes them).
-- The tab needs All The Commands 1.3.0+. Its `.ui` layout is served only to mods Waypoint has built (they are in its
+- The tab needs All The Commands 2.8.0+. Its `.ui` layout is served only to mods Waypoint has built (they are in its
   ledger); a mod copied by hand shows no layout. The 1.1.0 tab, saved trees, the apply flow in game, and hot reload have
   **not been tested in game yet**: see [TESTING.md](TESTING.md).
 

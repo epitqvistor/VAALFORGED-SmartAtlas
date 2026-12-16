@@ -35,8 +35,13 @@ public class TabLayoutTests
     /// <summary>The code finds controls by id: the newer layouts have every one the first has, but for its headings.</summary>
     [Theory]
     [MemberData(nameof(Paths))]
-    public void Layout_HasEveryControlTheCodeLooksFor(string path) =>
-        Assert.Empty(Ids(SmartAtlasProtocol.TabUiPath).Except(Ids(path)).Except(["sa_title", "sa_subtitle"]));
+    public void Layout_HasEveryControlTheCodeLooksFor(string path)
+    {
+        // The newer layouts page the saved trees and have no details row for a tenth value.
+        string[] missing = [.. Ids(SmartAtlasProtocol.TabUiPath).Except(Ids(path)).Except(["sa_title", "sa_subtitle"])
+            .Where(id => !Regex.IsMatch(id, "^(saved_[89]|row_9)_"))];
+        Assert.Equal([], missing);
+    }
 
     [Theory]
     [MemberData(nameof(Paths))]
@@ -88,5 +93,26 @@ public class TabLayoutTests
         Assert.Equal(lines.Count(l => l.StartsWith("begin ")), lines.Count(l => l == "end"));
         string[] ids = [.. lines.Where(l => l.StartsWith("id = ")).Select(l => l[5..^1])];
         Assert.Equal(ids.Length, ids.Distinct().Count());
+    }
+
+    /// <summary>The black-red look of All The Commands 2.1: none of the old gold and brown values is left.</summary>
+    [Theory]
+    [MemberData(nameof(Paths))]
+    public void Layout_HasNoOldColours(string path)
+    {
+        string text = Layout(path);
+        foreach (string old in new[] { "226, 190, 126", "124, 98, 64", "136, 110, 76", "110, 58, 28", "96, 46, 22", "52, 45, 40",
+                     "104, 86, 62", "206, 190, 160", "210, 176, 116", "186, 160, 116", "30, 26, 24", "34, 31, 30" })
+            Assert.DoesNotContain(old, text);
+    }
+
+    /// <summary>The status sits on a green or red bar after a result (SmartAtlasTab shows one of them).</summary>
+    [Theory]
+    [MemberData(nameof(Paths))]
+    public void Layout_HasTheStatusBars(string path)
+    {
+        string[] ids = Ids(path);
+        Assert.Contains("status_bar_ok", ids);
+        Assert.Contains("status_bar_error", ids);
     }
 }
