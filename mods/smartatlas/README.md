@@ -13,7 +13,7 @@ trees, previewing every change first, from a Smart Atlas tab in All The Commands
 - **[All The Commands](https://github.com/epitqvistor/AllTheCommands) 2.8.0 or later** (the tab lives in its window,
   and reads the name box through it). Install it first, from Waypoint's **Browse** panel (`epitqvistor/AllTheCommands`)
   or from its release.
-- LocalExile 0.7.3-beta, game 3.29.3c or 3.29.3d.
+- LocalExile 0.7.3-beta to 0.9.1-beta, game 3.29.3c or 3.29.3d.
 - LECE 1.6.11 or later, enabled in Waypoint (**Settings → Enable LECE client extender**).
 
 Without All The Commands, LECE does not load Smart Atlas's client half (it depends on `all-the-commands`), so there is

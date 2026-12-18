@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.3 - 2026-12-18
+
+- Works with LocalExile 0.9.1-beta, the latest release, and with 0.8.0-beta and 0.9.0-beta: `compatibleClientVersions`
+  lists 0.7.3-beta to 0.9.1-beta, so Waypoint no longer marks it as made for another version. The mod itself is
+  unchanged. The client half also builds against LECE 1.8.1. CI and the release build use LocalExile 0.9.1-beta.
+
 ## 1.7.2 - 2026-12-16
 
 - Fix: Smart Atlas can be installed and updated with LECE 1.8.0, which refuses a mod whose layout uses another mod's

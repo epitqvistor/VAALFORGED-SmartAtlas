@@ -1,6 +1,6 @@
 # Checks and builds the mods on every pull request and on pushes to main. Its job, "build", is the status check that
 # the "Protect main" ruleset requires before a pull request can merge.
-# Mods compile against the releases players run: LocalExile v0.7.3-beta (server half) and LECE 1.6.11 (client half),
+# Mods compile against the releases players run: LocalExile v0.9.1-beta (server half) and LECE 1.6.11 (client half),
 # both checked out as source next to this repository.
 name: build
 
@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      LOCALEXILE_REF: v0.7.3-beta
+      LOCALEXILE_REF: v0.9.1-beta
       LECE_VERSION: 1.6.11
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
