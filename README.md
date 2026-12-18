@@ -4,7 +4,7 @@ Mods for [LocalExile](https://github.com/LocalExile/LocalExile) by Vaalytics, wi
 [LECE (LocalExile-ClientExtender)](https://github.com/LocalExile/LocalExile-ClientExtender). They follow the rules of
 [LocalExile-Mods](https://github.com/LocalExile/LocalExile-Mods/blob/main/AGENTS.md).
 
-Works with LocalExile 0.7.3-beta and LECE 1.6.11.
+Works with LocalExile 0.9.1-beta (also 0.7.3-beta to 0.9.0-beta) and LECE 1.6.11 or later.
 
 > [!IMPORTANT]
 > **Smart Atlas is an add-on for [All The Commands](https://github.com/epitqvistor/AllTheCommands) and does not work
@@ -15,7 +15,7 @@ Works with LocalExile 0.7.3-beta and LECE 1.6.11.
 
 | Needed | Version | Why |
 |---|---|---|
-| [LocalExile](https://github.com/LocalExile/LocalExile) | 0.7.3-beta | the game server the mod runs in |
+| [LocalExile](https://github.com/LocalExile/LocalExile) | 0.9.1-beta (also 0.7.3-beta to 0.9.0-beta) | the game server the mod runs in |
 | [LECE](https://github.com/LocalExile/LocalExile-ClientExtender) | 1.6.11 or later, enabled in Waypoint | runs the in-game tab |
 | [All The Commands](https://github.com/epitqvistor/AllTheCommands) | **2.8.0 or later** | the window the Smart Atlas tab lives in |
 

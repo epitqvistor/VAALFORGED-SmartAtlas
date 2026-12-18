@@ -18,7 +18,7 @@ Anyone can propose changes. You don't need any permissions on this repository.
 ## What happens to your PR
 
 - CI (the `build` workflow) checks `mods.json` against every `mod.json`, rejects committed binaries and scripts, and
-  builds the mods against LocalExile 0.7.3-beta and LECE 1.5.0. A PR can only be merged once this check passes.
+  builds the mods against LocalExile 0.9.1-beta and LECE 1.6.11. A PR can only be merged once this check passes.
 - The repository owner reviews the changes and decides whether to merge.
 - One change per PR and a short "what and why" description make reviewing much easier.
 
